@@ -1,0 +1,42 @@
+## .NET / C# / MAUI
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+*.nupkg
+*.snupkg
+TestResults/
+
+## Android / iOS Secrets & Builds
+*.keystore
+*.jks
+*.apk
+*.aab
+*.ipa
+
+## Azure Functions & Local Secrets (KRYTYCZNE!)
+local.settings.json
+blobstorage/
+azurite/
+__azurite*
+*.Azurite*.json
+
+## Chrome Extension (Node.js / WXT)
+node_modules/
+.wxt/
+.output/
+dist/
+npm-debug.log*
+.env
+.env.local
+.env.development
+.env.production
+.env.*.local
+
+## OS & Misc
+.DS_Store
+Thumbs.db
