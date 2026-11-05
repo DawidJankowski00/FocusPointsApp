@@ -60,7 +60,7 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 - [x] **A.1** Stałe i enumy
 - [x] **A.2** Modele dokumentów i serializacja JSON
 - [x] **A.3** Kontrakty API, kody błędów i `docs/API-CONTRACT.md`
-- [ ] **A.4** `PointsCalculator` i fabryka zadań z walidacją
+- [x] **A.4** `PointsCalculator` i fabryka zadań z walidacją
 - [ ] **A.5** Obsługa stref czasowych i daty lokalnej
 - [ ] **A.6** Ukończenie zadań i podzadań (z premią projektową)
 - [ ] **A.7** Rozliczenie dnia: `DailyReset`, `WeekendHalfBank`, kary i Dług Punktowy
@@ -307,7 +307,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 ---
 
 ### Krok A.4 – `PointsCalculator` i fabryka zadań z walidacją
-**Pliki:** `Services/PointsCalculator.cs`, `Services/TaskFactory.cs`, `Validation/TaskValidator.cs`.
+**Pliki:** `Services/PointsCalculator.cs`, `Services/TaskItemFactory.cs`, `Validation/TaskValidator.cs`.
 
 **`PointsCalculator` (statyczne, czyste funkcje):**
 - `int CalculateTimeBasedPoints(int minutes)` → `Math.Max(2, (int)Math.Round(minutes * 0.66, MidpointRounding.AwayFromZero))`; poza `5..480` → `FocusDomainException(VALIDATION_FAILED)`.
@@ -317,7 +317,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 - `int CalculateDefaultPenalty(int reward)` → `ceil(reward * 0.5)`, zakres `1..200`.
 - `int CalculateUnlockCost(int minutes)` → `minutes * 2`; poza `1..120` → błąd.
 
-**`TaskFactory.Create(CreateTaskRequest req, TaskEstimationResult? serverEstimate, string userId, DateTime utcNow)`:**
+**`TaskItemFactory.Create(CreateTaskRequest req, TaskEstimationResult? serverEstimate, string userId, DateTime utcNow)`:**
 1. Walidacja wspólna: tytuł po `Trim()` `1..120`, opis `≤ 1000`, `DueDateLocal` tylko dla zadań jednorazowych, `PenaltyPoints` `1..200` gdy podane.
 2. Bez podzadań:
    - `Manual` → wymagane `PointsReward` `1..200`.
@@ -329,7 +329,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
    - `PointsReward` projektu = suma punktów podzadań; `CompletionBonusPoints` z kalkulatora; `IsProject = true`.
 4. Kara: `IsPenaltyEnabled` → `PenaltyPoints ?? CalculateDefaultPenalty(PointsReward)`.
 
-**Testy (`PointsCalculatorTests`, `TaskFactoryTests`) – minimalny zestaw przypadków:**
+**Testy (`PointsCalculatorTests`, `TaskItemFactoryTests`) – minimalny zestaw przypadków:**
 
 | Wejście | Oczekiwane |
 | :--- | :--- |
