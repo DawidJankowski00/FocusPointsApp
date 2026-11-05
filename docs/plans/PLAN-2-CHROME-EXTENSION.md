@@ -80,7 +80,7 @@ src/focus-points-extension/
 - [x] **0.3** Manifest, uprawnienia, stałe ID rozszerzenia, ikony
 
 ### Faza A – Warstwa danych (`lib/`)
-- [ ] **A.1** Konfiguracja środowisk i typy kontraktu API
+- [x] **A.1** Konfiguracja środowisk i typy kontraktu API
 - [ ] **A.2** Klient HTTP z obsługą błędów
 - [ ] **A.3** Sesja i logowanie LocalDev
 - [ ] **A.4** Magazyn stanu, zegar serwera i synchronizacja
