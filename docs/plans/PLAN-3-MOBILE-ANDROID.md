@@ -97,7 +97,7 @@ src/FocusPoints.Mobile/              # net10.0-android
 ### Faza 0 – Środowisko Android i szkielet projektu MAUI
 - [x] **0.1** Weryfikacja Android SDK, `adb`, emulatora AVD i tunelu portów
 - [x] **0.2** Utworzenie projektu `FocusPoints.Mobile` (`net10.0-android`) i podpięcie do `FocusPoints.sln`
-- [ ] **0.3** Konfiguracja `AndroidManifest.xml`, uprawnień oraz zasobów bazowych
+- [x] **0.3** Konfiguracja `AndroidManifest.xml`, uprawnień oraz zasobów bazowych
 
 ### Faza A – Lokalny cache SQLite, stan w pamięci RAM i klient API
 - [ ] **A.1** `InMemoryBlockState` – thread-safe migawka w RAM + `ServerClockOffset` + `BlockEvaluator`
