@@ -121,9 +121,9 @@ src/FocusPoints.Mobile/              # net10.0-android
 - [x] **C.7** Widok **Historii Punktów** (`HistoryViewModel` + `HistoryPage`)
 
 ### Faza D – Odporność, praca offline i przypadki brzegowe Androida
-- [ ] **D.1** Zachowanie po restarcie telefonu i zabiciu procesu UI przez system
-- [ ] **D.2** Wykrywanie wyłączenia `AccessibilityService` i baner ostrzegawczy w aplikacji
-- [ ] **D.3** Obsługa braku sieci, timeoutów i błędów API (czytelne komunikaty po polsku)
+- [x] **D.1** Zachowanie po restarcie telefonu i zabiciu procesu UI przez system
+- [x] **D.2** Wykrywanie wyłączenia `AccessibilityService` i baner ostrzegawczy w aplikacji
+- [x] **D.3** Obsługa braku sieci, timeoutów i błędów API (czytelne komunikaty po polsku)
 
 ### Faza E – Testy jednostkowe ViewModeli i testy na emulatorze (`adb`)
 - [ ] **E.1** Testy jednostkowe ViewModeli i `InMemoryBlockState` w `FocusPoints.Tests`
@@ -550,7 +550,7 @@ Kompilacja kończy się wynikiem `0 ostrzeżeń, 0 błędów` i generuje plik `.
 ## Faza D – Odporność, praca offline i przypadki brzegowe Androida
 
 ### Krok D.1 – Zachowanie po restarcie telefonu i zabiciu procesu UI przez system
-**Pliki:** rozbudowa `AppBlockerAccessibilityService.cs` oraz `LocalCacheDatabase.cs`.
+**Pliki:** `AppBlockerAccessibilityService.cs` oraz `LocalCacheDatabase.cs`.
 
 **Szczegóły implementacji:**
 - Gdy system Android ubije proces UI (`MainActivity`) w celu zwolnienia pamięci lub po restarcie urządzenia, sama usługa `AppBlockerAccessibilityService` zostaje wznowiona przez system.
@@ -563,7 +563,7 @@ Kompilacja kończy się wynikiem `0 ostrzeżeń, 0 błędów` i generuje plik `.
 ---
 
 ### Krok D.2 – Wykrywanie wyłączenia `AccessibilityService` i baner ostrzegawczy w aplikacji
-**Pliki:** komponent `AccessibilityWarningBanner.cs` wpinany na górze `TasksPage`, `ShopPage` i `TargetsPage`.
+**Pliki:** komponent `StatusBanners.cs` wpinany na górze `TasksPage`, `ShopPage` i `TargetsPage`.
 
 **Szczegóły implementacji:**
 - Jeśli użytkownik ma skonfigurowane aktywne blokady z pakietem Android, a `IPlatformBlockerService.IsAccessibilityServiceEnabled() == false`, na górze ekranu wyświetla się wyraźny pomarańczowo-czerwony baner:
@@ -578,7 +578,7 @@ Kompilacja kończy się wynikiem `0 ostrzeżeń, 0 błędów` i generuje plik `.
 ### Krok D.3 – Obsługa braku sieci, timeoutów i błędów API
 **Szczegóły implementacji:**
 - Gdy serwer API jest nieosiągalny, aplikacja wyświetla nienachalny pasek stanu `📡 Tryb offline – wyświetlam ostatni zapisany stan` zamiast wywracać widok.
-- Próba wykonania mutacji (ukończenie zadania, zakup odblokowania) w trybie offline wyświetla czytelny komunikat błędu z przyciskiem „Spróbuj ponownie” (zgodnie z regułą Server-Authoritative klient nie nalicza punktów ani odblokowań lokalnie bez potwierdzenia serwera).
+- Próba wykonania mutacji (ukończenie zadania, zakup odblokowania) w trybie offline wyświetla czytelny komunikat błędu, a przycisk akcji zostaje na ekranie i ponawia operację (zgodnie z regułą Server-Authoritative klient nie nalicza punktów ani odblokowań lokalnie bez potwierdzenia serwera).
 
 **Weryfikacja:** zatrzymaj `func start` → otwórz aplikację → zapisane wcześniej zadania i saldo są widoczne, a blokada na telefonie nadal działa.
 **Commit:** `feat(mobile): improve offline state banner and graceful api error recovery`

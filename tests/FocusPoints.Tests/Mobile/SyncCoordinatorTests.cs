@@ -69,6 +69,19 @@ public sealed class SyncCoordinatorTests : IDisposable
     }
 
     [Fact]
+    public async Task Resume_RaisesEvent_EvenOffline()
+    {
+        await _host.SignInAsync();
+        _host.Handler.Respond = _ => throw new HttpRequestException("offline");
+        var resumed = 0;
+        _sync.AppResumed += (_, _) => resumed++;
+
+        await _sync.OnAppResumedAsync();
+
+        Assert.Equal(1, resumed);
+    }
+
+    [Fact]
     public async Task OverlappingRefreshes_CallServerOnce()
     {
         await _host.SignInAsync();

@@ -70,6 +70,20 @@ public sealed class FocusMobileApiClientTests : IDisposable
         Assert.Contains("Brak połączenia", ex.Message, StringComparison.Ordinal);
     }
 
+    // AndroidMessageHandler przy odmowie połączenia zgłasza WebException, a nie HttpRequestException.
+    [Fact]
+    public async Task AndroidConnectFailure_IsANetworkError()
+    {
+        await _host.SignInAsync();
+#pragma warning disable SYSLIB0014 // Typ, który naprawdę zgłasza handler na Androidzie.
+        _host.Handler.Respond = _ => throw new WebException("Connection refused", WebExceptionStatus.ConnectFailure);
+#pragma warning restore SYSLIB0014
+
+        var ex = await Assert.ThrowsAsync<MobileApiException>(() => _host.Api.GetStateAsync());
+
+        Assert.True(ex.IsNetworkError);
+    }
+
     [Fact]
     public async Task Timeout_IsANetworkError()
     {

@@ -29,6 +29,9 @@ public sealed class SyncCoordinator : IDisposable
 
     public event EventHandler? ConnectivityChanged;
 
+    /// <summary>Powrót do aplikacji: użytkownik mógł zmienić ustawienia systemu.</summary>
+    public event EventHandler? AppResumed;
+
     public event EventHandler? UnlockExpired;
 
     public async Task InitializeOnStartupAsync()
@@ -37,7 +40,11 @@ public sealed class SyncCoordinator : IDisposable
         await RefreshNowAsync().ConfigureAwait(false);
     }
 
-    public Task OnAppResumedAsync() => RefreshNowAsync();
+    public Task OnAppResumedAsync()
+    {
+        AppResumed?.Invoke(this, EventArgs.Empty);
+        return RefreshNowAsync();
+    }
 
     public void StartPeriodicRefresh()
     {

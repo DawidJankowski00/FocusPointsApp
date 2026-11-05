@@ -129,7 +129,9 @@ public sealed class FocusMobileApiClient(
         {
             response = await http.SendAsync(request).ConfigureAwait(false);
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+#pragma warning disable CA1031 // AndroidMessageHandler zgłasza też WebException i wyjątki Javy, a brak odpowiedzi to zawsze błąd sieci.
+        catch (Exception exception)
+#pragma warning restore CA1031
         {
             throw new MobileApiException(NetworkMessage, exception);
         }

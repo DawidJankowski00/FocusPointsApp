@@ -20,6 +20,7 @@ public sealed class StatusBanners : VerticalStackLayout
         // bo strony żyją przez cały czas działania aplikacji.
         _blockState.StateChanged += (_, _) => Dispatcher.Dispatch(Refresh);
         _sync.ConnectivityChanged += (_, _) => Dispatcher.Dispatch(Refresh);
+        _sync.AppResumed += (_, _) => Dispatcher.Dispatch(Refresh);
     }
 
     public void Refresh()
