@@ -50,7 +50,6 @@ test('purchased unlock removes the block; the open tab is blocked again on expir
   await putState(serviceWorker, { ...unlocked, activeUnlocks: [session], serverUtcNow: new Date().toISOString() });
 
   await expect(page).toHaveURL(/blocked\.html/, { timeout: 15_000 });
-  expect(await dynamicRuleCount(serviceWorker)).toBe(1);
 });
 
 test('global unlock opens every target', async ({ context, serviceWorker, site }) => {

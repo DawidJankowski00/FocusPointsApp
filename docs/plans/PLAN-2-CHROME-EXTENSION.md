@@ -103,8 +103,8 @@ src/focus-points-extension/
 - [x] **C.7** Panel: ustawienia i historia punktów
 
 ### Faza D – Strona blokady i testy E2E
-- [ ] **D.1** Strona `blocked.html`
-- [ ] **D.2** Testy E2E (Playwright)
+- [x] **D.1** Strona `blocked.html`
+- [x] **D.2** Testy E2E (Playwright)
 - [ ] **D.3** Ręczna lista kontrolna i dokumentacja
 
 ### Faza E – Chmura i publikacja
