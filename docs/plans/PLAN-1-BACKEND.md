@@ -57,7 +57,7 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 - [x] **0.3** Szkielet repozytorium i rozwiązania .NET
 
 ### Faza A – Wspólna logika domenowa (`FocusPoints.Shared`)
-- [ ] **A.1** Stałe i enumy
+- [x] **A.1** Stałe i enumy
 - [ ] **A.2** Modele dokumentów i serializacja JSON
 - [ ] **A.3** Kontrakty API, kody błędów i `docs/API-CONTRACT.md`
 - [ ] **A.4** `PointsCalculator` i fabryka zadań z walidacją
@@ -183,6 +183,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 | `MinPointsBalance` | `-100` | maksymalny Dług Punktowy |
 | `ManualPointsMin` / `ManualPointsMax` | `1` / `200` | tryb `Manual` |
 | `TimeBasedMinutesMin` / `TimeBasedMinutesMax` | `5` / `480` | tryb `TimeBased` |
+| `TimeBasedPointsMin` | `2` | dolny limit punktów `TimeBased` |
 | `AiPointsMin` / `AiPointsMax` | `2` / `120` | tryb `AiEstimated` (tylko liczby parzyste) |
 | `SubtaskPointsMin` / `SubtaskPointsMax` | `1` / `120` | punkty pojedynczego podzadania |
 | `SubtaskMinutesMin` / `SubtaskMinutesMax` | `5` / `182` | czas podzadania (182 min = 120 pkt wg `TimeBased`) |
@@ -191,18 +192,19 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 | `AiSubtasksMin` / `AiSubtasksMax` | `3` / `6` | rozbicie projektu przez AI |
 | `CompletionBonusRatio` | `0.25` | premia projektowa |
 | `DefaultPenaltyRatio` | `0.5` | domyślna kara |
-| `PenaltyPointsMax` | `200` | |
+| `PenaltyPointsMin` / `PenaltyPointsMax` | `1` / `200` | |
 | `WeekendBankRatio` | `0.5` | |
 | `UnlockMinutesMin` / `UnlockMinutesMax` | `1` / `120` | jeden zakup |
 | `ShopPackagesMinutes` | `[5, 15, 30]` | pakiety w sklepie |
 | `GlobalTargetId` | `"global"` | odblokowanie wszystkiego |
 | `MaxBlockedTargets` / `MaxDomainsPerTarget` | `50` / `20` | |
+| `TargetNameMaxLength` | `60` | |
 | `UnlockSessionTtlAfterExpiry` | `7 dni` | TTL dokumentu w Cosmos |
 | `LedgerEntryTtl` | `30 dni` | TTL historii |
 | `MaxRolloverDaysProcessed` | `366` | ochrona przed długą pętlą |
 | `MaxDetailedRolloverDays` | `7` | dłuższa przerwa = zbiorcze wpisy historii |
 | `TitleMaxLength` / `DescriptionMaxLength` | `120` / `1000` | |
-| `Cosmos.DatabaseName` / `ContainerName` / `PartitionKeyPath` | `FocusPointsDb` / `UsersData` / `/userId` | |
+| `CosmosDatabaseName` / `CosmosContainerName` / `CosmosPartitionKeyPath` | `FocusPointsDb` / `UsersData` / `/userId` | |
 
 **Enumy:**
 - `RolloverMode { DailyReset, WeekendHalfBank }`

@@ -20,3 +20,10 @@ dotnet_diagnostic.IDE0161.severity = warning
 [tests/**.cs]
 # Nazwy testów xUnit używają podkreśleń: Metoda_Warunek_Wynik.
 dotnet_diagnostic.CA1707.severity = none
+
+[*.cs]
+# Projekt jest wyłącznie w C#: słowa kluczowe VB (np. "Shared") nie mają znaczenia.
+dotnet_diagnostic.CA1716.severity = none
+# Dokumenty i kontrakty są prostymi DTO serializowanymi do JSON.
+dotnet_diagnostic.CA1002.severity = none
+dotnet_diagnostic.CA2227.severity = none
