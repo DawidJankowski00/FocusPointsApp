@@ -28,9 +28,9 @@ public static class ApiResults
         {
             body = await JsonSerializer.DeserializeAsync<T>(request.Body, FocusJson.Options, request.HttpContext.RequestAborted).ConfigureAwait(false);
         }
-        catch (JsonException ex)
+        catch (JsonException)
         {
-            throw new FocusDomainException(ErrorCodes.InvalidJson, $"Niepoprawny JSON w treści żądania: {ex.Message}");
+            throw new FocusDomainException(ErrorCodes.InvalidJson, "Niepoprawny JSON w treści żądania.");
         }
 
         return body ?? throw new FocusDomainException(ErrorCodes.ValidationFailed, "Treść żądania jest wymagana.");

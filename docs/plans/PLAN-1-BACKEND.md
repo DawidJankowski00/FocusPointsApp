@@ -71,7 +71,7 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 - [x] **B.1** Szkielet Azure Functions + `GET /api/health`
 - [x] **B.2** Konfiguracja, walidacja opcji i obsługa błędów
 - [x] **B.3** Autoryzacja Dual-Mode (`LocalDev` / `EntraId`)
-- [ ] **B.4** Repozytorium: interfejs, `InMemory` i testy kontraktowe
+- [x] **B.4** Repozytorium: interfejs, `InMemory` i testy kontraktowe
 - [ ] **B.5** Repozytorium Cosmos DB + inicjalizacja bazy
 - [ ] **B.6** `FocusWorkspaceService` (orkiestracja, rollover, współbieżność)
 - [ ] **B.7** Endpointy: stan, historia, ustawienia
@@ -557,14 +557,14 @@ Invoke-RestMethod http://localhost:7071/api/health   # Status = "ok"
 
 **Interfejs (celowo mały):**
 ```csharp
-Task<UserAggregate> LoadAggregateAsync(string userId, CancellationToken ct);
+Task<UserAggregate?> LoadAggregateAsync(string userId, CancellationToken ct);
 Task SaveChangesAsync(string userId, ChangeSet changes, CancellationToken ct); // atomowo
 Task<IReadOnlyList<LedgerEntry>> GetHistoryAsync(string userId, DateTime sinceUtc, CancellationToken ct);
 Task<StorageHealth> CheckHealthAsync(CancellationToken ct);
 ```
-- `ChangeSet`: `Profile` (+ oczekiwany `ETag`), `UpsertTasks`, `DeleteTaskIds`, `UpsertTargets`, `DeleteTargetIds`, `UpsertUnlocks`, `NewLedgerEntries`. Budowany z `DomainResult`.
+- `ChangeSet`: `Profile` (+ oczekiwany `ETag`), `UpsertTasks`, `DeleteTaskIds`, `UpsertTargets`, `DeleteTargetIds`, `UpsertUnlocks`, `DeleteUnlockIds`, `NewLedgerEntries`. Budowany z `DomainResult`; przy każdej zmianie zawiera profil, bo jego ETag chroni wszystkie dokumenty użytkownika.
 - Konflikt ETag → `ConcurrencyConflictException`.
-- `InMemoryUserDataRepository`: blokada per użytkownik, głębokie kopie przez JSON, symulowany ETag (licznik), opcjonalny zapis do pliku (atomowo: plik `.tmp` + `File.Move(overwrite)`), wczytanie przy starcie, uszkodzony plik → log ostrzeżenia i czysty start.
+- `InMemoryUserDataRepository`: wspólna blokada, głębokie kopie przez JSON, symulowany ETag (licznik), opcjonalny zapis do pliku (atomowo: plik `.tmp` + `File.Move(overwrite)`), wczytanie przy starcie, uszkodzony plik → log ostrzeżenia i czysty start.
 
 **Testy kontraktowe (abstrakcyjna klasa bazowa, uruchamiana dla każdej implementacji):** zapis i odczyt agregatu; izolacja użytkowników; atomowość (wyjątek w połowie = brak zmian); konflikt ETag; usuwanie; historia filtrowana datą; trwałość pliku między instancjami (tylko InMemory).
 
