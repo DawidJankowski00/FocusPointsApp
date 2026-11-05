@@ -36,7 +36,12 @@ Projekt działa w 100% lokalnie bez konta w chmurze Azure podczas programowania,
    - `dotnet build src/FocusPoints.Mobile -t:Run -f net10.0-android`
 
 ## 📄 Dokumentacja
-* Instrukcje dla agentów AI: [`CLAUDE.md`](./CLAUDE.md)
+* Instrukcje dla agentów AI: [`CLAUDE.md`](./CLAUDE.md) / [`AGENTS.md`](./AGENTS.md)
+* Wymagania produktowe (PRD): [`docs/PRD.md`](./docs/PRD.md)
 * Architektura i baza danych: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)
-* Plan prac (Roadmapa): [`docs/ROADMAP.md`](./docs/ROADMAP.md)
+* Główna mapa drogowa (Roadmapa): [`docs/ROADMAP.md`](./docs/ROADMAP.md)
+* **Szczegółowe plany wykonawcze (3 części):**
+  1. [Plan 1 – Fundament, `FocusPoints.Shared`, `FocusPoints.Api` & Chmura Azure](./docs/plans/PLAN-1-BACKEND.md)
+  2. [Plan 2 – Rozszerzenie Google Chrome (WXT + Manifest V3)](./docs/plans/PLAN-2-CHROME-EXTENSION.md)
+  3. [Plan 3 – Aplikacja Mobilna Android (.NET MAUI)](./docs/plans/PLAN-3-MOBILE-ANDROID.md)
 * Skille agentów: [`.agents/skills/`](./.agents/skills/)
