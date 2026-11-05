@@ -14,6 +14,11 @@ public sealed class UserProfile
     public int CurrentPoints { get; set; }
     public int WeekendBankPoints { get; set; }
     public bool AllowNegativeBalance { get; set; } = true;
+
+    /// <summary>Android: blokuj wszystkie aplikacje poza AllowedAndroidPackages.</summary>
+    public bool BlockAllApps { get; set; }
+
+    public List<string> AllowedAndroidPackages { get; set; } = [];
     public DateOnly? LastDailyResetDate { get; set; }
     public DateTime CreatedAtUtc { get; set; }
 

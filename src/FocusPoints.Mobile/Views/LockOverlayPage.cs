@@ -1,5 +1,6 @@
 using FocusPoints.Mobile.Core.ViewModels;
 using FocusPoints.Mobile.Views.Components;
+using FocusPoints.Shared;
 
 namespace FocusPoints.Mobile.Views;
 
@@ -10,6 +11,7 @@ public sealed class LockOverlayPage : ContentPage
     private readonly Label _title = UiTheme.Title(string.Empty);
     private readonly Label _points = UiTheme.Heading(string.Empty);
     private readonly Label _debt = UiTheme.Body("💀 Masz dług punktowy: najpierw odpracuj go zadaniami.", UiTheme.DebtText);
+    private readonly Label _scope = UiTheme.Muted("Zakup odblokuje na ten czas wszystkie aplikacje.");
     private readonly Label _error = UiTheme.Body(null, UiTheme.DebtText);
     private readonly Button _buy5 = UiTheme.PrimaryButton("5 min (-10 pkt)");
     private readonly Button _buy15 = UiTheme.PrimaryButton("15 min (-30 pkt)");
@@ -34,6 +36,7 @@ public sealed class LockOverlayPage : ContentPage
         stack.Add(_title);
         stack.Add(_points);
         stack.Add(_debt);
+        stack.Add(_scope);
         stack.Add(_buy5);
         stack.Add(_buy15);
         stack.Add(_buy30);
@@ -57,6 +60,7 @@ public sealed class LockOverlayPage : ContentPage
         _title.Text = $"🔒 {_viewModel.BlockedAppName}: dostęp zablokowany";
         _points.Text = $"Saldo: {_viewModel.CurrentPoints} pkt";
         _debt.IsVisible = _viewModel.HasPointDebt;
+        _scope.IsVisible = _viewModel.TargetId == FocusConstants.GlobalTargetId;
         _error.Text = _viewModel.ErrorMessage;
         _error.IsVisible = !string.IsNullOrEmpty(_viewModel.ErrorMessage);
         _buy5.IsEnabled = !_viewModel.IsBusy && _viewModel.CanBuy(5);

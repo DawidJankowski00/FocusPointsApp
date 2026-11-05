@@ -24,6 +24,8 @@ export interface UserProfile {
   currentPoints: number;
   weekendBankPoints: number;
   allowNegativeBalance: boolean;
+  blockAllApps: boolean;
+  allowedAndroidPackages: string[];
   lastDailyResetDate: string | null;
   createdAtUtc: string;
 }
@@ -222,4 +224,6 @@ export interface UpdateSettingsRequest {
   rolloverMode?: RolloverMode | null;
   timeZoneId?: string | null;
   allowNegativeBalance?: boolean | null;
+  blockAllApps?: boolean | null;
+  allowedAndroidPackages?: string[] | null;
 }

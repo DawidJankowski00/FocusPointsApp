@@ -30,7 +30,7 @@ public sealed class StatusBanners : VerticalStackLayout
         if (BlockerStatus.ShouldWarn(_blockState.LatestState, _platform))
         {
             Add(UiTheme.Banner(
-                "⚠️ Usługa blokowania aplikacji na Androidzie jest wyłączona. Kliknij tutaj, aby włączyć FocusPoints w Ułatwieniach dostępu.",
+                "⚠️ Blokowanie aplikacji nie działa. Kliknij tutaj i w Ułatwieniach dostępu włącz FocusPoints; jeśli już jest włączone, wyłącz je i włącz ponownie.",
                 UiTheme.Warning,
                 _platform.OpenAccessibilitySettings));
         }

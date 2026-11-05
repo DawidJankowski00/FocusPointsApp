@@ -66,6 +66,18 @@ public static partial class TargetValidator
             : throw TaskValidator.Invalid($"Niepoprawna nazwa pakietu Android: {trimmed}");
     }
 
+    public static List<string> NormalizeAllowedPackages(IEnumerable<string> packages)
+    {
+        var normalized = packages
+            .Select(p => NormalizePackage(p) ?? throw TaskValidator.Invalid("Pusta nazwa pakietu Android."))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        return normalized.Count <= FocusConstants.MaxAllowedPackages
+            ? normalized
+            : throw new FocusDomainException(ErrorCodes.LimitExceeded, $"Możesz wybrać najwyżej {FocusConstants.MaxAllowedPackages} aplikacji.");
+    }
+
     public static List<string> NormalizeDomains(IEnumerable<string>? domains)
     {
         var normalized = (domains ?? [])

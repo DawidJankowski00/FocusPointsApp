@@ -1,6 +1,9 @@
+using Android.AccessibilityServices;
 using Android.Content;
 using Android.Content.PM;
 using Android.Provider;
+using Android.Telecom;
+using Android.Views.Accessibility;
 using FocusPoints.Mobile.Core.Services;
 using AndroidApplication = Android.App.Application;
 using AndroidSettings = Android.Provider.Settings;
@@ -19,14 +22,60 @@ public sealed class AndroidPlatformBlockerService : IPlatformBlockerService
         "com.android.settings",
         "com.google.android.packageinstaller",
         "com.android.permissioncontroller",
+        "com.google.android.permissioncontroller",
+        "com.android.phone",
+        "com.android.server.telecom",
+        "com.android.emergency",
+        "com.android.dialer",
+        "com.google.android.dialer",
     };
+
+    private const long AppLabelsMaxAgeMs = 5 * 60 * 1000;
+
+    private volatile Dictionary<string, string> _appLabels = [];
+    private long _appLabelsRefreshedAt;
 
     private static Context Context => AndroidApplication.Context;
 
+    /// <summary>
+    /// Pyta o usługi faktycznie podpięte przez system. Sam przełącznik w ustawieniach nie wystarcza:
+    /// usługa zabita przez system zostaje "włączona", ale nie dostaje już zdarzeń.
+    /// </summary>
     public bool IsAccessibilityServiceEnabled()
     {
-        var enabled = AndroidSettings.Secure.GetString(Context.ContentResolver, AndroidSettings.Secure.EnabledAccessibilityServices);
-        return enabled is not null && enabled.Split(':').Contains(ServiceComponent, StringComparer.OrdinalIgnoreCase);
+        if (Context.GetSystemService(Context.AccessibilityService) is not AccessibilityManager manager)
+        {
+            return false;
+        }
+
+        var running = manager.GetEnabledAccessibilityServiceList(FeedbackFlags.AllMask);
+        return running?.Any(service => service.ResolveInfo?.ServiceInfo?.PackageName == Context.PackageName) == true;
+    }
+
+    /// <summary>Tryb "blokuj wszystko" dotyczy tylko aplikacji z ikoną: nie okien systemowych i usług w tle.</summary>
+    public bool IsLaunchableApp(string packageName)
+    {
+        RefreshAppLabelsIfStale();
+        return _appLabels.ContainsKey(packageName);
+    }
+
+    public string GetAppLabel(string packageName) =>
+        _appLabels.TryGetValue(packageName, out var label) ? label : packageName;
+
+    public void RefreshAppLabelsIfStale()
+    {
+        var now = Environment.TickCount64;
+        var last = Interlocked.Read(ref _appLabelsRefreshedAt);
+        if (last != 0 && now - last < AppLabelsMaxAgeMs)
+        {
+            return;
+        }
+
+        if (Interlocked.CompareExchange(ref _appLabelsRefreshedAt, now, last) == last)
+        {
+            // Zapytanie do systemu poza wątkiem usługi: OnAccessibilityEvent nie może czekać na I/O.
+            _ = Task.Run(() => _appLabels = GetLaunchableApps().ToDictionary(app => app.PackageName, app => app.Label));
+        }
     }
 
     public void OpenAccessibilitySettings()
@@ -53,7 +102,9 @@ public sealed class AndroidPlatformBlockerService : IPlatformBlockerService
     public bool IsSystemOrExemptPackage(string packageName) =>
         SystemPackages.Contains(packageName)
         || packageName == CurrentLauncherPackage()
-        || packageName == CurrentKeyboardPackage();
+        || packageName == CurrentKeyboardPackage()
+        || packageName == DefaultDialerPackage()
+        || packageName == Telephony.Sms.GetDefaultSmsPackage(Context);
 
     public bool TryLaunchPackage(string packageName)
     {
@@ -82,6 +133,10 @@ public sealed class AndroidPlatformBlockerService : IPlatformBlockerService
         intent.AddCategory(Intent.CategoryHome);
         return ResolveActivity(Context.PackageManager!, intent)?.ActivityInfo?.PackageName;
     }
+
+    // Połączenia, także alarmowe, muszą działać przy każdej konfiguracji blokad.
+    private static string? DefaultDialerPackage() =>
+        (Context.GetSystemService(Context.TelecomService) as TelecomManager)?.DefaultDialerPackage;
 
     private static string? CurrentKeyboardPackage() =>
         AndroidSettings.Secure.GetString(Context.ContentResolver, AndroidSettings.Secure.DefaultInputMethod)?.Split('/')[0];

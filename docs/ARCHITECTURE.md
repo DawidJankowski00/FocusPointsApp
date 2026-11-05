@@ -16,6 +16,8 @@ Używamy jednej bazy `FocusPointsDb` i jednego kontenera `UsersData` (oszczędno
   "currentPoints": 40,
   "weekendBankPoints": 15,
   "allowNegativeBalance": true,
+  "blockAllApps": false,
+  "allowedAndroidPackages": [],
   "lastDailyResetDate": "2026-11-04"
 }
 ```

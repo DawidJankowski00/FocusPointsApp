@@ -52,6 +52,8 @@ Każdy błąd ma kształt:
     "currentPoints": 40,
     "weekendBankPoints": 0,
     "allowNegativeBalance": true,
+    "blockAllApps": false,
+    "allowedAndroidPackages": [],
     "lastDailyResetDate": "2026-11-04",
     "createdAtUtc": "2026-11-01T10:00:00Z"
   },
@@ -113,10 +115,12 @@ Typy wpisów: `TaskCompleted`, `SubtaskCompleted`, `ProjectBonus`, `UnlockPurcha
 ### `PUT /settings`
 Pola opcjonalne; `null` oznacza brak zmiany.
 ```json
-{ "rolloverMode": "WeekendHalfBank", "timeZoneId": "Europe/Warsaw", "allowNegativeBalance": true }
+{ "rolloverMode": "WeekendHalfBank", "timeZoneId": "Europe/Warsaw", "allowNegativeBalance": true, "blockAllApps": true, "allowedAndroidPackages": ["com.android.chrome"] }
 ```
 
-Odpowiedź: `ActionResponse`. Błędy: `INVALID_TIMEZONE`.
+`blockAllApps` działa tylko na Androidzie: blokuje każdą aplikację z ikoną poza `allowedAndroidPackages` (do 300 pakietów), a dostęp kupuje się dla `targetId = "global"`.
+
+Odpowiedź: `ActionResponse`. Błędy: `INVALID_TIMEZONE`, `VALIDATION_FAILED`, `LIMIT_EXCEEDED`.
 
 ### `POST /tasks` → `201`
 ```json

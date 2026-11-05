@@ -4,6 +4,7 @@ using Android.App;
 using Android.Content;
 using Android.Views.Accessibility;
 using FocusPoints.Mobile.Core.Services;
+using FocusPoints.Shared;
 
 namespace FocusPoints.Mobile.Platforms.Android.Services;
 
@@ -26,6 +27,7 @@ public sealed class AppBlockerAccessibilityService : AccessibilityService
     protected override void OnServiceConnected()
     {
         base.OnServiceConnected();
+        _platform.RefreshAppLabelsIfStale();
         StartHydrationIfNeeded();
     }
 
@@ -45,7 +47,13 @@ public sealed class AppBlockerAccessibilityService : AccessibilityService
         }
 
         // Dopasowanie w RAM najpierw: lista wyjątków pyta system o launcher i klawiaturę.
-        if (!state.TryMatchBlockedPackage(packageName, out var target)
+        if (!state.TryMatchBlockedPackage(packageName, out var target))
+        {
+            return;
+        }
+
+        var blockedByMode = target!.Id == FocusConstants.GlobalTargetId;
+        if ((blockedByMode && !_platform.IsLaunchableApp(packageName))
             || _platform.IsSystemOrExemptPackage(packageName)
             || !state.ShouldIntercept(packageName))
         {
@@ -55,8 +63,9 @@ public sealed class AppBlockerAccessibilityService : AccessibilityService
         var intent = new Intent(this, typeof(MainActivity));
         intent.AddFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop | ActivityFlags.ClearTop);
         intent.PutExtra(ExtraBlockedPackage, packageName);
-        intent.PutExtra(ExtraBlockedTargetId, target!.Id);
-        intent.PutExtra(ExtraBlockedTargetName, target.Name);
+        intent.PutExtra(ExtraBlockedTargetId, target.Id);
+        // Tryb "blokuj wszystko" nie ma własnej blokady z nazwą: pokazujemy nazwę aplikacji.
+        intent.PutExtra(ExtraBlockedTargetName, blockedByMode ? _platform.GetAppLabel(packageName) : target.Name);
         StartActivity(intent);
     }
 

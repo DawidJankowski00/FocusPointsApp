@@ -11,6 +11,8 @@
       "currentPoints": 40,
       "weekendBankPoints": 0,
       "allowNegativeBalance": true,
+      "blockAllApps": false,
+      "allowedAndroidPackages": [],
       "lastDailyResetDate": "2026-11-04",
       "createdAtUtc": "2026-11-01T10:00:00Z"
     },

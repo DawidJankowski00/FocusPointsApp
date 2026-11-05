@@ -43,4 +43,6 @@ public sealed record PurchaseUnlockRequest(string TargetId, int Minutes);
 public sealed record UpdateSettingsRequest(
     RolloverMode? RolloverMode,
     string? TimeZoneId,
-    bool? AllowNegativeBalance);
+    bool? AllowNegativeBalance,
+    bool? BlockAllApps = null,
+    List<string>? AllowedAndroidPackages = null);

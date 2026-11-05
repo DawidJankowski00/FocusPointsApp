@@ -10,7 +10,7 @@ public static class BlockerStatus
         ArgumentNullException.ThrowIfNull(platform);
 
         return state is not null
-            && state.BlockedTargets.Exists(target => target.IsEnabled && !string.IsNullOrEmpty(target.AndroidPackageName))
+            && (state.Profile.BlockAllApps || state.BlockedTargets.Exists(target => target.IsEnabled && !string.IsNullOrEmpty(target.AndroidPackageName)))
             && !platform.IsAccessibilityServiceEnabled();
     }
 }

@@ -402,6 +402,97 @@ public sealed class ViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task BlockAll_AsksFirst_AndCanBeRefused()
+    {
+        await _host.SignInAsync();
+        using var vm = NewTargets();
+        var enabled = _host.NewState();
+        enabled.Profile.BlockAllApps = true;
+        ReplyAction(enabled);
+
+        _navigation.ConfirmResult = false;
+        await vm.SetBlockAllAppsAsync(true);
+        Assert.Empty(_host.Handler.Requests);
+        Assert.False(vm.BlockAllApps);
+
+        _navigation.ConfirmResult = true;
+        await vm.SetBlockAllAppsAsync(true);
+
+        var sent = JsonSerializer.Deserialize<UpdateSettingsRequest>(Assert.Single(_host.Handler.Requests).Body!, FocusJson.Options)!;
+        Assert.True(sent.BlockAllApps);
+        Assert.Null(sent.AllowedAndroidPackages);
+        Assert.True(vm.BlockAllApps);
+    }
+
+    [Fact]
+    public async Task BlockAll_TurningOff_DoesNotAsk()
+    {
+        await _host.SignInAsync();
+        var enabled = _host.NewState();
+        enabled.Profile.BlockAllApps = true;
+        _host.BlockState.UpdateFromState(enabled);
+        using var vm = NewTargets();
+        ReplyAction(_host.NewState());
+        _navigation.ConfirmResult = false;
+
+        await vm.SetBlockAllAppsAsync(false);
+
+        Assert.Single(_host.Handler.Requests);
+        Assert.False(vm.BlockAllApps);
+    }
+
+    [Fact]
+    public async Task AllowedApps_AreSavedInOrder_WithoutLosingQuickClicks()
+    {
+        await _host.SignInAsync();
+        using var vm = NewTargets();
+        var release = new TaskCompletionSource();
+        _host.Handler.Respond = async request =>
+        {
+            await release.Task;
+            var body = JsonSerializer.Deserialize<UpdateSettingsRequest>(await request.Content!.ReadAsStringAsync(), FocusJson.Options)!;
+            var state = _host.NewState();
+            state.Profile.AllowedAndroidPackages = body.AllowedAndroidPackages ?? [];
+            return StubHandler.Json(new ActionResponse(state, 0, "OK"));
+        };
+
+        var first = vm.SetAppBlockedAsync("com.a", false);
+        await vm.SetAppBlockedAsync("com.b", false);
+        Assert.False(vm.IsAppBlocked("com.a"));
+        Assert.False(vm.IsAppBlocked("com.b"));
+        Assert.True(vm.IsAppBlocked("com.c"));
+
+        release.SetResult();
+        await first;
+
+        Assert.Equal(2, _host.Handler.Requests.Count);
+        Assert.Equal(["com.a", "com.b"], _host.BlockState.LatestState!.Profile.AllowedAndroidPackages);
+        Assert.False(vm.IsAppBlocked("com.b"));
+    }
+
+    [Fact]
+    public async Task AllowedApps_ReturnToServerState_AfterFailedSave()
+    {
+        await _host.SignInAsync();
+        using var vm = NewTargets();
+        _host.Handler.Respond = _ => throw new HttpRequestException("offline");
+
+        await vm.SetAppBlockedAsync("com.a", false);
+
+        Assert.Contains("Brak połączenia", vm.ErrorMessage, StringComparison.Ordinal);
+        Assert.True(vm.IsAppBlocked("com.a"));
+    }
+
+    [Fact]
+    public void BlockerStatus_WarnsInBlockAllMode()
+    {
+        _platform.AccessibilityEnabled = false;
+        var state = _host.NewState();
+        state.Profile.BlockAllApps = true;
+        Assert.True(BlockerStatus.ShouldWarn(state, _platform));
+    }
+
+    [Fact]
     public void Presets_AreValidForTheServer()
     {
         foreach (var preset in TargetPresets.All)

@@ -36,6 +36,7 @@ public static class FocusConstants
     public const int MaxBlockedTargets = 50;
     public const int MaxDomainsPerTarget = 20;
     public const int TargetNameMaxLength = 60;
+    public const int MaxAllowedPackages = 300;
 
     public const int MaxRolloverDaysProcessed = 366;
     public const int MaxDetailedRolloverDays = 7;

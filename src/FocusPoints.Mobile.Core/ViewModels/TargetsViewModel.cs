@@ -14,6 +14,9 @@ public sealed partial class TargetsViewModel : ViewModelBase, IDisposable
     private readonly INavigationService _navigation;
     private readonly IMainThreadDispatcher _dispatcher;
     private IReadOnlyList<InstalledAppOption> _installedApps = [];
+    private HashSet<string> _allowedPackages = new(StringComparer.OrdinalIgnoreCase);
+    private bool _isSavingAllowed;
+    private bool _allowedChangedDuringSave;
 
     [ObservableProperty]
     private IReadOnlyList<BlockedTarget> _targets = [];
@@ -32,6 +35,13 @@ public sealed partial class TargetsViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     private string _domains = string.Empty;
+
+    [ObservableProperty]
+    private bool _blockAllApps;
+
+    /// <summary>Rośnie, gdy lista wyjątków zmieniła się spoza ekranu i wiersze trzeba narysować od nowa.</summary>
+    [ObservableProperty]
+    private int _allowedVersion;
 
     public TargetsViewModel(
         FocusMobileApiClient api,
@@ -97,6 +107,68 @@ public sealed partial class TargetsViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>W trybie "blokuj wszystko": zaznaczona = zablokowana, odznaczona = dozwolona.</summary>
+    public bool IsAppBlocked(string packageName) => !_allowedPackages.Contains(packageName);
+
+    public async Task SetBlockAllAppsAsync(bool enabled)
+    {
+        if (enabled == BlockAllApps)
+        {
+            return;
+        }
+
+        const string Warning = "Każda aplikacja z ikoną będzie wymagać punktów, poza tymi, które odznaczysz na liście. Telefon, SMS, ustawienia i FocusPoints działają zawsze. Odznacz aplikacje, które muszą działać bez przerwy, np. medyczne, bankowe i budzik.";
+        if (enabled && !await _navigation.ConfirmAsync("Zablokować wszystkie aplikacje?", Warning, "Zablokuj"))
+        {
+            // Przełącznik na ekranie wraca do poprzedniego stanu.
+            OnPropertyChanged(nameof(BlockAllApps));
+            return;
+        }
+
+        await RunAsync(async () => StatusMessage = (await _api.UpdateSettingsAsync(new UpdateSettingsRequest(null, null, null, enabled))).Message);
+        ApplyState();
+    }
+
+    /// <summary>Zmiany zapisują się kolejno: szybkie odznaczanie wielu aplikacji nie może gubić kliknięć.</summary>
+    public async Task SetAppBlockedAsync(string packageName, bool blocked)
+    {
+        if (blocked)
+        {
+            _allowedPackages.Remove(packageName);
+        }
+        else
+        {
+            _allowedPackages.Add(packageName);
+        }
+
+        _allowedChangedDuringSave = true;
+        if (_isSavingAllowed)
+        {
+            return;
+        }
+
+        _isSavingAllowed = true;
+        ErrorMessage = null;
+        try
+        {
+            while (_allowedChangedDuringSave)
+            {
+                _allowedChangedDuringSave = false;
+                await _api.UpdateSettingsAsync(new UpdateSettingsRequest(null, null, null, null, _allowedPackages.ToList()));
+            }
+        }
+        catch (MobileApiException exception)
+        {
+            ErrorMessage = exception.Message;
+            _allowedChangedDuringSave = false;
+        }
+        finally
+        {
+            _isSavingAllowed = false;
+            ApplyState();
+        }
+    }
+
     public void Dispose() => _blockState.StateChanged -= OnStateChanged;
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
@@ -115,5 +187,19 @@ public sealed partial class TargetsViewModel : ViewModelBase, IDisposable
         Targets = _blockState.LatestState?.BlockedTargets ?? [];
         var names = Targets.Select(target => target.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         AvailablePresets = TargetPresets.All.Where(preset => !names.Contains(preset.Name)).ToList();
+
+        var profile = _blockState.LatestState?.Profile;
+        BlockAllApps = profile?.BlockAllApps ?? false;
+
+        // Podczas zapisu lista na ekranie jest nowsza niż stan z serwera.
+        if (!_isSavingAllowed)
+        {
+            var allowed = new HashSet<string>(profile?.AllowedAndroidPackages ?? [], StringComparer.OrdinalIgnoreCase);
+            if (!allowed.SetEquals(_allowedPackages))
+            {
+                _allowedPackages = allowed;
+                AllowedVersion++;
+            }
+        }
     }
 }

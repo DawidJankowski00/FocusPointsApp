@@ -40,13 +40,22 @@ public static class BlockEvaluator
 
         foreach (var candidate in state.BlockedTargets)
         {
-            if (candidate.IsEnabled
-                && string.Equals(candidate.AndroidPackageName, packageName, StringComparison.OrdinalIgnoreCase)
-                && !IsUnlocked(candidate.Id, state.ActiveUnlocks, nowUtc))
+            if (candidate.IsEnabled && string.Equals(candidate.AndroidPackageName, packageName, StringComparison.OrdinalIgnoreCase))
             {
-                target = candidate;
-                return true;
+                // Własna blokada ma pierwszeństwo: jej odblokowanie działa też w trybie "blokuj wszystko".
+                var unlocked = IsUnlocked(candidate.Id, state.ActiveUnlocks, nowUtc);
+                target = unlocked ? null : candidate;
+                return !unlocked;
             }
+        }
+
+        var profile = state.Profile;
+        if (profile.BlockAllApps
+            && !profile.AllowedAndroidPackages.Contains(packageName, StringComparer.OrdinalIgnoreCase)
+            && !IsUnlocked(FocusConstants.GlobalTargetId, state.ActiveUnlocks, nowUtc))
+        {
+            target = new BlockedTarget { Id = FocusConstants.GlobalTargetId, Name = packageName, AndroidPackageName = packageName };
+            return true;
         }
 
         target = null;

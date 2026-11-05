@@ -15,6 +15,9 @@ public sealed class TargetsPage : ContentPage
     private readonly Label _message = UiTheme.Body(null, Color.FromArgb("#6EE7B7"));
     private readonly Label _error = UiTheme.Body(null, UiTheme.DebtText);
     private readonly VerticalStackLayout _targets = UiTheme.Stack();
+    private readonly Switch _blockAll = new();
+    private readonly Label _blockAllHint = UiTheme.Muted("Odznacz aplikacje, które mają działać bez punktów. Telefon, SMS, ustawienia i FocusPoints działają zawsze.");
+    private readonly VerticalStackLayout _appRows = UiTheme.Stack(0);
 
     public TargetsPage(TargetsViewModel viewModel, StatusBanners banners)
     {
@@ -28,12 +31,22 @@ public sealed class TargetsPage : ContentPage
                 ? viewModel.FilteredApps[_apps.SelectedIndex]
                 : null;
 
+        _blockAll.Toggled += (_, e) => _ = viewModel.SetBlockAllAppsAsync(e.Value);
+        var blockAllRow = new HorizontalStackLayout { Spacing = 8 };
+        blockAllRow.Add(_blockAll);
+        blockAllRow.Add(new Label { Text = "Blokuj wszystkie aplikacje poza wybranymi", TextColor = UiTheme.Text, VerticalOptions = LayoutOptions.Center });
+
+        var blockAll = UiTheme.Stack();
+        blockAll.Add(UiTheme.Heading("Tryb całego telefonu"));
+        blockAll.Add(blockAllRow);
+        blockAll.Add(_blockAllHint);
+        blockAll.Add(_appRows);
+
         var add = UiTheme.PrimaryButton("Dodaj blokadę aplikacji");
         add.Command = viewModel.AddSelectedAppCommand;
 
         var form = UiTheme.Stack();
         form.Add(UiTheme.Heading("Wybierz aplikację z telefonu"));
-        form.Add(_search);
         form.Add(_apps);
         form.Add(_domains);
         form.Add(add);
@@ -42,11 +55,13 @@ public sealed class TargetsPage : ContentPage
         stack.Padding = 16;
         stack.Add(banners);
         stack.Add(UiTheme.Title("Blokady"));
+        stack.Add(_error);
+        stack.Add(_search);
+        stack.Add(UiTheme.Card(blockAll));
         stack.Add(UiTheme.Heading("Szybkie presety"));
         stack.Add(_presets);
         stack.Add(UiTheme.Card(form));
         stack.Add(_message);
-        stack.Add(_error);
         stack.Add(UiTheme.Heading("Twoje blokady"));
         stack.Add(_targets);
         UiTheme.Style(this, new ScrollView { Content = stack }, "Blokady");
@@ -69,6 +84,17 @@ public sealed class TargetsPage : ContentPage
         if (property is null or nameof(vm.FilteredApps))
         {
             _apps.ItemsSource = vm.FilteredApps.Select(app => app.Label).ToList();
+        }
+
+        if (_blockAll.IsToggled != vm.BlockAllApps)
+        {
+            _blockAll.IsToggled = vm.BlockAllApps;
+        }
+
+        _blockAllHint.IsVisible = vm.BlockAllApps;
+        if (property is null or nameof(vm.FilteredApps) or nameof(vm.BlockAllApps) or nameof(vm.AllowedVersion))
+        {
+            RenderAppRows();
         }
 
         if (property == nameof(vm.SelectedApp) && vm.SelectedApp is null)
@@ -109,6 +135,26 @@ public sealed class TargetsPage : ContentPage
             {
                 _targets.Add(CreateCard(target));
             }
+        }
+    }
+
+    private void RenderAppRows()
+    {
+        _appRows.Clear();
+        if (!_viewModel.BlockAllApps)
+        {
+            return;
+        }
+
+        foreach (var app in _viewModel.FilteredApps)
+        {
+            var blocked = new CheckBox { IsChecked = _viewModel.IsAppBlocked(app.PackageName) };
+            blocked.CheckedChanged += (_, e) => _ = _viewModel.SetAppBlockedAsync(app.PackageName, e.Value);
+
+            var row = new HorizontalStackLayout { Spacing = 4 };
+            row.Add(blocked);
+            row.Add(new Label { Text = app.Label, TextColor = UiTheme.Text, VerticalOptions = LayoutOptions.Center });
+            _appRows.Add(row);
         }
     }
 

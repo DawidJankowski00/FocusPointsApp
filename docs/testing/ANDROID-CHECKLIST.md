@@ -17,9 +17,19 @@ Na fizycznym telefonie usługę ułatwień dostępu włączasz ręcznie: Ustawie
 - [ ] Sklep: pakiety, własna liczba minut, odliczanie, „Uruchom aplikację”.
 - [ ] Historia pokazuje wszystkie powyższe operacje.
 
+## Tryb „Blokuj wszystkie aplikacje”
+
+- [ ] Włączenie trybu wymaga potwierdzenia, a lista aplikacji pokazuje się z zaznaczonymi polami.
+- [ ] Odznaczona aplikacja działa bez punktów, zaznaczona pokazuje ekran blokady z jej nazwą.
+- [ ] Launcher, klawiatura, telefon, SMS, ustawienia i FocusPoints nigdy nie są blokowane.
+- [ ] Zakup na ekranie blokady odblokowuje na ten czas wszystkie aplikacje.
+- [ ] Budzik: sprawdź, czy dzwoniący alarm nie jest zasłaniany, jeśli aplikacja zegara nie jest odznaczona.
+
 ## Odporność
 
 - [ ] Wyłączona usługa: baner na Zadaniach, Sklepie i Blokadach; kliknięcie otwiera ustawienia; po włączeniu baner znika.
+- [ ] Usługa włączona, ale niepodpięta po zabiciu procesu: baner i Ustawienia mówią, że blokowanie nie działa.
+- [ ] Wyjście z aplikacji i powrót przy zamkniętej aktywności (proces żyje): brak crasha, blokada działa.
 - [ ] Zatrzymane API: pasek offline, zadania widoczne, ukończenie zadania daje czytelny komunikat, blokada działa.
 - [ ] Restart telefonu bez API: blokada działa bez otwierania aplikacji.
 
@@ -27,10 +37,14 @@ Na fizycznym telefonie usługę ułatwień dostępu włączasz ręcznie: Ustawie
 
 - [ ] Klawiatura i launcher producenta nie wywołują ekranu blokady.
 - [ ] Oszczędzanie baterii producenta nie wyłącza usługi po kilku godzinach.
+- [ ] Xiaomi/HyperOS: Autostart włączony, oszczędzanie baterii „Bez ograniczeń”, karta FocusPoints zablokowana w ostatnich aplikacjach.
 - [ ] Czas podpięcia usługi po restarcie telefonu.
 
 ## Znane ograniczenia
 
+- **Xiaomi/HyperOS:** przesunięcie karty w ostatnich aplikacjach zabija proces (`SwipeUpClean`), a usługa zostaje na liście włączonych, lecz niepodpięta. Aplikacja pokazuje wtedy baner; usługę trzeba wyłączyć i włączyć ręcznie.
+- **`am force-stop` usuwa aplikację z listy włączonych usług dostępności.** Na fizycznym telefonie usługę trzeba potem włączyć ręcznie, dlatego skrypt testowy tego nie robi.
+- **Instalacja buildu Debug** może wywołać natywny `Bus error` i systemowy komunikat o błędzie, gdy system podniesie usługę w trakcie podmiany plików. Po instalacji sprawdź, czy nie ma banera.
 - **Po restarcie telefonu** blokady zaczynają działać dopiero po podpięciu usługi przez system. Na emulatorze bez GPU, w buildzie Debug, trwało to około 3 minut; na telefonie i w buildzie Release powinno być krócej, ale tego nie zmierzono.
 - **Przestawienie zegara telefonu wstecz bez sieci** wydłuża odblokowanie do następnej synchronizacji, bo czas serwera jest szacowany z zegara telefonu. Przestawienie do przodu tylko skraca odblokowanie.
 - **Bez sieci usługa nie odświeża stanu sama:** odświeża go otwarta aplikacja, więc zakup na drugim urządzeniu dociera po jej otwarciu (natychmiastowa synchronizacja to Faza F).

@@ -100,7 +100,7 @@ public sealed class SettingsPage : ContentPage
     private void Render()
     {
         var vm = _viewModel;
-        _blockerStatus.Text = vm.IsBlockerEnabled ? "✅ Bloker aplikacji jest AKTYWNY" : "⚠️ Bloker aplikacji jest WYŁĄCZONY";
+        _blockerStatus.Text = vm.IsBlockerEnabled ? "✅ Bloker aplikacji jest AKTYWNY" : "⚠️ Bloker aplikacji NIE DZIAŁA. Włącz FocusPoints w Ułatwieniach dostępu; jeśli już jest włączone, wyłącz je i włącz ponownie.";
         _blockerStatus.TextColor = vm.IsBlockerEnabled ? Color.FromArgb("#6EE7B7") : UiTheme.DebtText;
         _openAccessibility.IsVisible = !vm.IsBlockerEnabled;
 

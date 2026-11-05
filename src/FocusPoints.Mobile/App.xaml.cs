@@ -14,7 +14,15 @@ public partial class App : Application
         InitializeComponent();
     }
 
-    protected override Window CreateWindow(IActivationState? activationState) => new(new AppShell(_services));
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        var shell = new AppShell(_services);
+        var window = new Window(shell);
+
+        // System może zamknąć aktywność, gdy proces (i usługa blokowania) dalej działa: nowe okno dostaje świeży Shell.
+        window.Destroying += (_, _) => shell.Detach();
+        return window;
+    }
 
     protected override void OnStart()
     {
