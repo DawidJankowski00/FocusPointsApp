@@ -73,7 +73,7 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 - [x] **B.3** Autoryzacja Dual-Mode (`LocalDev` / `EntraId`)
 - [x] **B.4** Repozytorium: interfejs, `InMemory` i testy kontraktowe
 - [x] **B.5** Repozytorium Cosmos DB + inicjalizacja bazy
-- [ ] **B.6** `FocusWorkspaceService` (orkiestracja, rollover, współbieżność)
+- [x] **B.6** `FocusWorkspaceService` (orkiestracja, rollover, współbieżność)
 - [ ] **B.7** Endpointy: stan, historia, ustawienia
 - [ ] **B.8** Endpointy zadań i podzadań
 - [ ] **B.9** Endpointy blokad i zakupu odblokowań
