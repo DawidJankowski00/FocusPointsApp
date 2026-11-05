@@ -46,7 +46,7 @@ flowchart TD
   - Stałe biznesowe (`FocusConstants`), modele dokumentów, `FocusJson.Options`, kontrakty i kody błędów, specyfikacja `docs/API-CONTRACT.md`.
   - `PointsCalculator` (3 tryby: `Manual`, `TimeBased` `0.66`, `AiEstimated` parzyste `2..120`, premia projektowa `+25%`, domyślna kara `50%`).
   - `PointsLedgerService`: ukończenie zadań i podzadań, rozliczanie północy (`DailyReset`, `WeekendHalfBank`), kary i Dług Punktowy (`MinPointsBalance = -100`), zakup odblokowania i `BlockEvaluator`. Pokrycie testami xUnit ≥ 90%.
-- [ ] **P1-B: Lokalny Backend `FocusPoints.Api` (`B.1` – `B.12`)**
+- [x] **P1-B: Lokalny Backend `FocusPoints.Api` (`B.1` – `B.12`)**
   - Host Azure Functions v4 Isolated + `GET /api/health`, scentralizowana obsługa błędów (`ApiError`), autoryzacja Dual-Mode (`LocalDev` + `EntraId`).
   - Repozytoria `InMemoryUserDataRepository` (z trwałym plikiem JSON) oraz `CosmosUserDataRepository` (`PartitionKey(userId)`, `TransactionalBatch`, odporna inicjalizacja bez wywracania hosta).
   - Wszystkie endpointy REST, serwis wyceny AI (`HeuristicLocal` + `OpenAiCompatible` z timeoutem 5 s i fallbackiem) oraz automatyczny test `scripts/smoke-api.ps1`.

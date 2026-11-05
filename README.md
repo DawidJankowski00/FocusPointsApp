@@ -5,7 +5,7 @@ System produktywności łączący menedżer zadań z twardym blokerem rozpraszac
 Wykonuj zaplanowane zadania, zdobywaj punkty i wymieniaj je w **Sklepie z Czasem** na minuty dostępu do zablokowanych aplikacji i stron (np. YouTube, X).
 
 > [!NOTE]
-> **Status:** etap planowania – repozytorium zawiera na razie tylko dokumentację. Katalogi i komendy opisane poniżej powstaną zgodnie z [`docs/ROADMAP.md`](./docs/ROADMAP.md).
+> **Status:** backend (`FocusPoints.Shared`, `FocusPoints.Api`) działa lokalnie. Rozszerzenie Chrome i aplikacja Android powstaną zgodnie z [`docs/ROADMAP.md`](./docs/ROADMAP.md).
 
 ## ✨ Główne założenia
 * **Przelicznik czasu:** `2 punkty = 1 minuta` odblokowania.
@@ -40,6 +40,26 @@ Projekt działa w 100% lokalnie bez konta w chmurze Azure podczas programowania,
    - `cd src/focus-points-extension && npm install && npm run dev`
 3. **Mobile (.NET MAUI):**
    - `dotnet build src/FocusPoints.Mobile -t:Run -f net10.0-android`
+
+## 🧩 Uruchomienie backendu
+
+**Wymagania:** .NET SDK `10.0.401`, Azure Functions Core Tools `4.x`. Azurite nie jest potrzebny (API używa tylko wyzwalaczy HTTP).
+
+1. Skopiuj `src/FocusPoints.Api/local.settings.json.example` do `local.settings.json` i ustaw `Auth:LocalJwtSigningKey` (min. 32 znaki).
+2. Wybierz magazyn danych w `Storage:Provider`:
+   - `InMemory` (domyślnie): bez emulatora, dane w pliku `Storage:InMemoryFilePath`, przetrwają restart.
+   - `Cosmos`: wymaga emulatora i `Cosmos:ConnectionString`. Testy kontraktowe uruchomisz przez `FOCUSPOINTS_COSMOS_TESTS=1` i `FOCUSPOINTS_COSMOS_CONNECTION`.
+3. Uruchom host: `cd src/FocusPoints.Api; func start` (port `7071`).
+4. Sprawdź działanie w drugim terminalu: `powershell -ExecutionPolicy Bypass -File scripts/smoke-api.ps1`.
+
+Gotowe żądania: [`docs/api.http`](./docs/api.http). Kontrakt: [`docs/API-CONTRACT.md`](./docs/API-CONTRACT.md).
+
+| Objaw | Rozwiązanie |
+| :--- | :--- |
+| `OptionsValidationException` przy starcie | Popraw wskazaną wartość w `local.settings.json` (np. za krótki klucz lub nieznany `Storage:Provider`). |
+| `/api/health` zwraca `storageStatus: unavailable`, a `/api/state` zwraca `503` | Uruchom emulator Cosmos DB lub ustaw `Storage:Provider=InMemory`. |
+| `CS2012` lub zablokowany plik `.dll` podczas `func start` | Zatrzymaj poprzedni `func start` lub uruchom `dotnet build-server shutdown`. |
+| `INVALID_JSON` przy polskich znakach | Wyślij treść żądania w UTF-8. |
 
 ## 📄 Dokumentacja
 * Instrukcje dla agentów AI: [`CLAUDE.md`](./CLAUDE.md) / [`AGENTS.md`](./AGENTS.md)

@@ -1,0 +1,118 @@
+# Gotowe żądania do VS Code REST Client / Visual Studio. Kontrakt: docs/API-CONTRACT.md
+@baseUrl = http://localhost:7071/api
+# Wklej token z odpowiedzi POST /dev/login.
+@token = wklej-token
+
+### Stan serwera
+GET {{baseUrl}}/health
+
+### Logowanie (tylko Auth:Mode = LocalDev)
+POST {{baseUrl}}/dev/login
+Content-Type: application/json
+
+{ "email": "test@focuspoints.local", "displayName": "Tester" }
+
+### Stan użytkownika
+GET {{baseUrl}}/state
+Authorization: Bearer {{token}}
+
+### Historia punktów
+GET {{baseUrl}}/history?days=7
+Authorization: Bearer {{token}}
+
+### Ustawienia
+PUT {{baseUrl}}/settings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "timeZoneId": "Europe/Warsaw", "rolloverMode": "WeekendHalfBank", "allowNegativeBalance": true }
+
+### Zadanie ręczne
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Trening", "allocationMode": "Manual", "pointsReward": 20, "isRecurringDaily": true, "isPenaltyEnabled": true }
+
+### Zadanie według czasu z terminem
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Nauka", "allocationMode": "TimeBased", "estimatedMinutes": 30, "dueDateLocal": "2026-12-31" }
+
+### Zadanie wycenione przez AI
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Przygotować raport kwartalny", "allocationMode": "AiEstimated" }
+
+### Projekt z podzadaniami
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Prezentacja dla klienta",
+  "allocationMode": "Manual",
+  "subtasks": [
+    { "title": "Zebrać dane", "pointsReward": 10 },
+    { "title": "Stworzyć slajdy", "estimatedMinutes": 30 }
+  ]
+}
+
+### Wycena AI z rozbiciem na podzadania
+POST {{baseUrl}}/tasks/estimate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Przygotować raport kwartalny", "description": "Wyniki Q3 dla zarządu", "splitIntoSubtasks": true }
+
+### Edycja zadania
+PATCH {{baseUrl}}/tasks/ID_ZADANIA
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Nowy tytuł", "clearDueDate": true }
+
+### Ukończenie zadania
+POST {{baseUrl}}/tasks/ID_ZADANIA/complete
+Authorization: Bearer {{token}}
+
+### Ukończenie podzadania
+POST {{baseUrl}}/tasks/ID_ZADANIA/subtasks/ID_PODZADANIA/complete
+Authorization: Bearer {{token}}
+
+### Usunięcie zadania
+DELETE {{baseUrl}}/tasks/ID_ZADANIA
+Authorization: Bearer {{token}}
+
+### Nowa blokada
+POST {{baseUrl}}/targets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "YouTube", "androidPackageName": "com.google.android.youtube", "domains": ["youtube.com", "youtu.be"] }
+
+### Wyłączenie blokady
+PATCH {{baseUrl}}/targets/ID_BLOKADY
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "isEnabled": false }
+
+### Usunięcie blokady
+DELETE {{baseUrl}}/targets/ID_BLOKADY
+Authorization: Bearer {{token}}
+
+### Zakup odblokowania wszystkich blokad
+POST {{baseUrl}}/unlocks/purchase
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "targetId": "global", "minutes": 15 }
+
+### Dane połączenia realtime
+POST {{baseUrl}}/negotiate
+Authorization: Bearer {{token}}
