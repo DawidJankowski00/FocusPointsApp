@@ -64,7 +64,7 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 - [x] **A.5** Obsługa stref czasowych i daty lokalnej
 - [x] **A.6** Ukończenie zadań i podzadań (z premią projektową)
 - [x] **A.7** Rozliczenie dnia: `DailyReset`, `WeekendHalfBank`, kary i Dług Punktowy
-- [ ] **A.8** Zakup odblokowania i `BlockEvaluator`
+- [x] **A.8** Zakup odblokowania i `BlockEvaluator`
 - [ ] **A.9** Przegląd fazy A i pokrycie testami
 
 ### Faza B – Backend lokalny (`FocusPoints.Api`)
