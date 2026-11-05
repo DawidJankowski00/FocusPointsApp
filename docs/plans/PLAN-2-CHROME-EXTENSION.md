@@ -75,7 +75,7 @@ src/focus-points-extension/
 ## 3. Tabela statusu kroków
 
 ### Faza 0 – Szkielet
-- [ ] **0.1** Inicjalizacja projektu WXT + React + TypeScript
+- [x] **0.1** Inicjalizacja projektu WXT + React + TypeScript
 - [ ] **0.2** Tailwind, ESLint, Prettier, Vitest
 - [ ] **0.3** Manifest, uprawnienia, stałe ID rozszerzenia, ikony
 
