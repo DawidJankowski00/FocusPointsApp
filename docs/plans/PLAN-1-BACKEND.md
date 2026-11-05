@@ -70,7 +70,7 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 ### Faza B – Backend lokalny (`FocusPoints.Api`)
 - [x] **B.1** Szkielet Azure Functions + `GET /api/health`
 - [x] **B.2** Konfiguracja, walidacja opcji i obsługa błędów
-- [ ] **B.3** Autoryzacja Dual-Mode (`LocalDev` / `EntraId`)
+- [x] **B.3** Autoryzacja Dual-Mode (`LocalDev` / `EntraId`)
 - [ ] **B.4** Repozytorium: interfejs, `InMemory` i testy kontraktowe
 - [ ] **B.5** Repozytorium Cosmos DB + inicjalizacja bazy
 - [ ] **B.6** `FocusWorkspaceService` (orkiestracja, rollover, współbieżność)
