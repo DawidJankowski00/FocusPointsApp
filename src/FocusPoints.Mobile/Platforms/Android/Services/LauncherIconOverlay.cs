@@ -29,12 +29,12 @@ internal sealed class LauncherIconOverlay : IDisposable
     private const int AfterScrollDelayMs = 300;
     private const int RetryWithoutLabelsMs = 1000;
 
-    // Proporcje zmierzone na launcherze Xiaomi: ikona zajmuje 63% szerokości komórki.
-    private const float IconWidthRatio = 0.63f;
-    private const float IconCornerRatio = 0.27f;
+    // Zmierzone co do piksela na launcherze Xiaomi: w komórce szerokości 301 px ikona ma 191 px i promień rogów 51 px.
+    private const float IconWidthRatio = 191f / 301f;
+    private const float IconCornerRatio = 51f / 191f;
 
     // W siatce pod ikoną jest podpis, więc ikona leży wyżej niż środek komórki; w doku jest wyśrodkowana.
-    private const float LabelShiftRatio = 0.103f;
+    private const float LabelShiftRatio = 30f / 301f;
     private const float DockStartRatio = 0.85f;
 
     private readonly AccessibilityService _service;
@@ -206,7 +206,7 @@ internal sealed class LauncherIconOverlay : IDisposable
 
         var layout = new FrameLayout.LayoutParams(size, size)
         {
-            LeftMargin = bounds.CenterX() - (size / 2),
+            LeftMargin = bounds.Left + ((bounds.Width() - size) / 2),
             TopMargin = IconTop(bounds, size),
         };
         root.AddView(image, layout);
@@ -215,7 +215,7 @@ internal sealed class LauncherIconOverlay : IDisposable
     private int IconTop(AndroidRect bounds, int size)
     {
         var isInDock = bounds.Bottom > _service.Resources!.DisplayMetrics!.HeightPixels * DockStartRatio;
-        var centered = bounds.CenterY() - (size / 2);
+        var centered = bounds.Top + ((bounds.Height() - size) / 2);
         return isInDock ? centered : centered - (int)MathF.Round(bounds.Width() * LabelShiftRatio);
     }
 
