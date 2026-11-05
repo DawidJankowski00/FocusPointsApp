@@ -21,7 +21,7 @@ Używamy jednej bazy `FocusPointsDb` i jednego kontenera `UsersData` (oszczędno
 ```
 
 2. **Zadanie / Projekt (`docType: "task"`)**
-W Cosmos DB dokument `task` przechowuje zagnieżdżoną listę `subtasks` (cały projekt z checklistą pobiera się w 1 odczycie bez dodatkowych RU/s):
+Pola `isCompleted` / `completedAtUtc` dotyczą zadań jednorazowych, a `isCompletedToday` / `lastCompletedAtUtc` zadań cyklicznych. W Cosmos DB dokument `task` przechowuje zagnieżdżoną listę `subtasks` (cały projekt z checklistą pobiera się w 1 odczycie bez dodatkowych RU/s):
 ```json
 {
   "id": "task_{guid}",
@@ -37,12 +37,15 @@ W Cosmos DB dokument `task` przechowuje zagnieżdżoną listę `subtasks` (cały
   "pointsReward": 30,
   "completionBonusPoints": 8,
   "isRecurringDaily": false,
+  "isCompleted": false,
+  "completedAtUtc": null,
   "isCompletedToday": false,
   "lastCompletedAtUtc": null,
   "isPenaltyEnabled": true,
   "penaltyPoints": 15,
   "dueDateLocal": "2026-11-05",
   "lastPenaltyAppliedDate": null,
+  "createdAtUtc": "2026-11-04T17:00:00Z",
   "subtasks": [
     {
       "id": "sub_{guid1}",
