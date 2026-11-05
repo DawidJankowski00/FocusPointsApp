@@ -24,6 +24,9 @@ builder.Services.AddSingleton<EntraIdTokenValidator>();
 builder.Services.AddSingleton<IUserContextProvider, UserContextProvider>();
 builder.Services.AddSingleton<IRealtimeNotifier, NoOpRealtimeNotifier>();
 builder.Services.AddSingleton<FocusWorkspaceService>();
-builder.Services.AddSingleton<ITaskPointsEstimator, HeuristicLocalTaskEstimator>();
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient(OpenAiCompatibleTaskEstimator.HttpClientName);
+builder.Services.AddSingleton<OpenAiCompatibleTaskEstimator>();
+builder.Services.AddSingleton<ITaskPointsEstimator, ResilientTaskEstimator>();
 
 await builder.Build().RunAsync().ConfigureAwait(false);
