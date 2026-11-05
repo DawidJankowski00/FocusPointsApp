@@ -98,9 +98,9 @@ src/focus-points-extension/
 - [x] **C.2** Popup: logowanie, saldo, zadania na dziś, szybki zakup
 - [x] **C.3** Panel: lista zadań i projektów
 - [x] **C.4** Panel: formularz tworzenia zadania (3 tryby, AI, podzadania, kara)
-- [ ] **C.5** Panel: sklep z czasem
-- [ ] **C.6** Panel: blokowane strony
-- [ ] **C.7** Panel: ustawienia i historia punktów
+- [x] **C.5** Panel: sklep z czasem
+- [x] **C.6** Panel: blokowane strony
+- [x] **C.7** Panel: ustawienia i historia punktów
 
 ### Faza D – Strona blokady i testy E2E
 - [ ] **D.1** Strona `blocked.html`
