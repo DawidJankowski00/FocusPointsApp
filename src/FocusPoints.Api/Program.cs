@@ -2,6 +2,8 @@ using FocusPoints.Api.Auth;
 using FocusPoints.Api.Configuration;
 using FocusPoints.Api.Data;
 using FocusPoints.Api.Middleware;
+using FocusPoints.Api.Realtime;
+using FocusPoints.Api.Services;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,5 +20,7 @@ builder.Services.AddFocusStorage(builder.Configuration);
 builder.Services.AddSingleton<LocalDevTokenService>();
 builder.Services.AddSingleton<EntraIdTokenValidator>();
 builder.Services.AddSingleton<IUserContextProvider, UserContextProvider>();
+builder.Services.AddSingleton<IRealtimeNotifier, NoOpRealtimeNotifier>();
+builder.Services.AddSingleton<FocusWorkspaceService>();
 
 await builder.Build().RunAsync().ConfigureAwait(false);
