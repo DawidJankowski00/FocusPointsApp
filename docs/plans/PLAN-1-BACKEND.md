@@ -59,7 +59,7 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 ### Faza A – Wspólna logika domenowa (`FocusPoints.Shared`)
 - [x] **A.1** Stałe i enumy
 - [x] **A.2** Modele dokumentów i serializacja JSON
-- [ ] **A.3** Kontrakty API, kody błędów i `docs/API-CONTRACT.md`
+- [x] **A.3** Kontrakty API, kody błędów i `docs/API-CONTRACT.md`
 - [ ] **A.4** `PointsCalculator` i fabryka zadań z walidacją
 - [ ] **A.5** Obsługa stref czasowych i daty lokalnej
 - [ ] **A.6** Ukończenie zadań i podzadań (z premią projektową)
