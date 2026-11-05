@@ -35,6 +35,9 @@ Na fizycznym telefonie usługę ułatwień dostępu włączasz ręcznie: Ustawie
 
 ## Tylko na fizycznym telefonie
 
+- [ ] Testy blokady wykonuj przy włączonym ekranie: przy wygaszonym Xiaomi działa inaczej i wynik bywa mylący.
+- [ ] Baner o baterii otwiera okno zgody, a po jej udzieleniu znika.
+- [ ] Tryb „Blokuj wszystkie aplikacje” nie blokuje panelu uprawnień producenta (`com.miui.securitycenter`).
 - [ ] Po co najmniej 5 minutach w tle otwarcie zablokowanej aplikacji od razu przenosi na ekran blokady (bez ręcznego przełączania).
 - [ ] Klawiatura i launcher producenta nie wywołują ekranu blokady.
 - [ ] Oszczędzanie baterii producenta nie wyłącza usługi po kilku godzinach.
@@ -43,7 +46,7 @@ Na fizycznym telefonie usługę ułatwień dostępu włączasz ręcznie: Ustawie
 
 ## Znane ograniczenia
 
-- **Usługa działa na pierwszym planie** (`specialUse`), bo Xiaomi (`GreezeManager`) zamraża proces w tle i zdarzenia docierają dopiero po wyjściu z zablokowanej aplikacji. Bez zgody na powiadomienia działa to tak samo, tylko powiadomienie nie jest widoczne. Publikacja w Google Play wymaga uzasadnienia tego typu usługi.
+- **Xiaomi (`GreezeManager`, tryb `LM FZ`) zamraża procesy w tle w chwili otwierania innej aplikacji**, także te z usługą na pierwszym planie, a `isFrozen` Androida tego nie pokazuje. Zdarzenia docierają wtedy dopiero po wyjściu z zablokowanej aplikacji. Pomaga wyłączenie optymalizacji baterii, o które prosi baner. Publikacja w Google Play wymaga uzasadnienia tej zgody i usługi `specialUse`. Stan sprawdzisz przez `adb shell dumpsys greezer`.
 - **Xiaomi/HyperOS:** przesunięcie karty w ostatnich aplikacjach zabija proces (`SwipeUpClean`), przycisk czyszczenia także (`OneKeyClean`), a usługa zostaje na liście włączonych, lecz niepodpięta. Aplikacja pokazuje wtedy baner; usługę trzeba wyłączyć i włączyć ręcznie.
 - **`am force-stop` usuwa aplikację z listy włączonych usług dostępności.** Na fizycznym telefonie usługę trzeba potem włączyć ręcznie, dlatego skrypt testowy tego nie robi.
 - **Instalacja przez `dotnet build -t:Install` bez `EmbedAssembliesIntoApk=true`** (Fast Deployment): system podnosi usługę w trakcie podmiany plików, proces pada z `Bus error`, a usługa potrafi utknąć w stanie `Binding services` na wiele minut. Skrypt testowy osadza assembly w APK.

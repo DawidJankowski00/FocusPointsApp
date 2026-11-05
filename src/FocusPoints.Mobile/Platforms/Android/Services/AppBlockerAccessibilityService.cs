@@ -3,6 +3,7 @@ using Android.AccessibilityServices;
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using Android.OS;
 using Android.Views.Accessibility;
 using FocusPoints.Mobile.Core.Services;
 using FocusPoints.Shared;
@@ -28,6 +29,7 @@ public sealed class AppBlockerAccessibilityService : AccessibilityService
 
     private readonly AndroidPlatformBlockerService _platform = new();
     private int _hydrationStarted;
+    private (string Package, string? Class)? _windowBeforeHydration;
 
     protected override void OnServiceConnected()
     {
@@ -44,13 +46,26 @@ public sealed class AppBlockerAccessibilityService : AccessibilityService
             return;
         }
 
-        var state = InMemoryBlockState.Current;
-        if (state.LatestState is null)
+        var className = e.ClassName?.ToString();
+        if (InMemoryBlockState.Current.LatestState is null)
         {
             // System mógł uruchomić samą usługę po restarcie telefonu lub zabiciu procesu UI.
+            // Okno oceniamy po wczytaniu stanu: otwarta aplikacja nie wyśle już kolejnego zdarzenia.
+            _windowBeforeHydration = (packageName, className);
             StartHydrationIfNeeded();
             return;
         }
+
+        EvaluateWindow(packageName, className);
+    }
+
+    public override void OnInterrupt()
+    {
+    }
+
+    private void EvaluateWindow(string packageName, string? className)
+    {
+        var state = InMemoryBlockState.Current;
 
         // Dopasowanie w RAM najpierw: lista wyjątków pyta system o launcher i klawiaturę.
         if (!state.TryMatchBlockedPackage(packageName, out var target))
@@ -59,7 +74,6 @@ public sealed class AppBlockerAccessibilityService : AccessibilityService
         }
 
         var blockedByMode = target!.Id == FocusConstants.GlobalTargetId;
-        var className = e.ClassName?.ToString();
         if ((blockedByMode && (!_platform.IsLaunchableApp(packageName) || !_platform.IsActivityWindow(packageName, className)))
             || _platform.IsSystemOrExemptPackage(packageName)
             || !state.ShouldIntercept(packageName))
@@ -78,8 +92,13 @@ public sealed class AppBlockerAccessibilityService : AccessibilityService
         StartActivity(intent);
     }
 
-    public override void OnInterrupt()
+    private void EvaluateWindowAfterHydration()
     {
+        if (InMemoryBlockState.Current.LatestState is not null && _windowBeforeHydration is { } window)
+        {
+            _windowBeforeHydration = null;
+            EvaluateWindow(window.Package, window.Class);
+        }
     }
 
     /// <summary>
@@ -137,6 +156,7 @@ public sealed class AppBlockerAccessibilityService : AccessibilityService
             await cache.EnsureHydratedAsync().ConfigureAwait(false);
             // Pusty cache (np. przed logowaniem) nie może zablokować kolejnych prób po zalogowaniu.
             _hydrationStarted = 0;
+            new Handler(Looper.MainLooper!).Post(EvaluateWindowAfterHydration);
         });
     }
 }

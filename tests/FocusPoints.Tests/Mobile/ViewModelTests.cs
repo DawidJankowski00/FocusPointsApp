@@ -484,6 +484,21 @@ public sealed class ViewModelTests : IDisposable
     }
 
     [Fact]
+    public void BatteryWarning_OnlyWhenAppsAreBlockedAndBatteryIsRestricted()
+    {
+        var state = _host.NewState();
+        _platform.BatteryUnrestricted = false;
+        Assert.False(BlockerStatus.ShouldWarnBattery(state, _platform));
+        Assert.False(BlockerStatus.ShouldWarnBattery(null, _platform));
+
+        state.Profile.BlockAllApps = true;
+        Assert.True(BlockerStatus.ShouldWarnBattery(state, _platform));
+
+        _platform.BatteryUnrestricted = true;
+        Assert.False(BlockerStatus.ShouldWarnBattery(state, _platform));
+    }
+
+    [Fact]
     public void BlockerStatus_WarnsInBlockAllMode()
     {
         _platform.AccessibilityEnabled = false;

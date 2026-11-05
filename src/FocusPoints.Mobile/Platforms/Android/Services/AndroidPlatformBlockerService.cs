@@ -7,6 +7,8 @@ using Android.Views.Accessibility;
 using FocusPoints.Mobile.Core.Services;
 using AndroidApplication = Android.App.Application;
 using AndroidLog = Android.Util.Log;
+using AndroidPowerManager = Android.OS.PowerManager;
+using AndroidUri = Android.Net.Uri;
 using AndroidSettings = Android.Provider.Settings;
 
 namespace FocusPoints.Mobile.Platforms.Android.Services;
@@ -24,6 +26,11 @@ public sealed class AndroidPlatformBlockerService : IPlatformBlockerService
         "com.google.android.packageinstaller",
         "com.android.permissioncontroller",
         "com.google.android.permissioncontroller",
+        // Xiaomi: okna uprawnień i baterii. Ich blokada odcięłaby użytkownika od ustawień telefonu.
+        "com.miui.securitycenter",
+        "com.lbe.security.miui",
+        "com.miui.powerkeeper",
+        "com.xiaomi.misettings",
         "com.android.phone",
         "com.android.server.telecom",
         "com.android.emergency",
@@ -109,6 +116,28 @@ public sealed class AndroidPlatformBlockerService : IPlatformBlockerService
         var intent = new Intent(AndroidSettings.ActionAccessibilitySettings);
         intent.AddFlags(ActivityFlags.NewTask);
         Context.StartActivity(intent);
+    }
+
+    public bool IsBatteryUnrestricted() =>
+        Context.GetSystemService(Context.PowerService) is not AndroidPowerManager power
+        || power.IsIgnoringBatteryOptimizations(Context.PackageName);
+
+    public void RequestBatteryUnrestricted()
+    {
+        var packageUri = AndroidUri.Parse($"package:{Context.PackageName}");
+        var intent = new Intent(AndroidSettings.ActionRequestIgnoreBatteryOptimizations, packageUri);
+        intent.AddFlags(ActivityFlags.NewTask);
+        try
+        {
+            Context.StartActivity(intent);
+        }
+        catch (ActivityNotFoundException)
+        {
+            // Producent mógł usunąć to okno: ustawienie jest też w informacjach o aplikacji.
+            var details = new Intent(AndroidSettings.ActionApplicationDetailsSettings, packageUri);
+            details.AddFlags(ActivityFlags.NewTask);
+            Context.StartActivity(details);
+        }
     }
 
     public IReadOnlyList<InstalledAppOption> GetLaunchableApps()

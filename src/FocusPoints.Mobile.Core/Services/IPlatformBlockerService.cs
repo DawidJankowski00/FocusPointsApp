@@ -9,6 +9,10 @@ public interface IPlatformBlockerService
 
     void OpenAccessibilitySettings();
 
+    bool IsBatteryUnrestricted();
+
+    void RequestBatteryUnrestricted();
+
     IReadOnlyList<InstalledAppOption> GetLaunchableApps();
 
     bool IsSystemOrExemptPackage(string packageName);

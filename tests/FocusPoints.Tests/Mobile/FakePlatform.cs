@@ -51,6 +51,12 @@ public sealed class FakePlatform : IPlatformBlockerService
 
     public void OpenAccessibilitySettings() => Calls.Add("settings");
 
+    public bool BatteryUnrestricted { get; set; } = true;
+
+    public bool IsBatteryUnrestricted() => BatteryUnrestricted;
+
+    public void RequestBatteryUnrestricted() => Calls.Add("battery");
+
     public IReadOnlyList<InstalledAppOption> GetLaunchableApps() => Apps;
 
     public bool IsSystemOrExemptPackage(string packageName) => false;

@@ -35,6 +35,14 @@ public sealed class StatusBanners : VerticalStackLayout
                 _platform.OpenAccessibilitySettings));
         }
 
+        if (BlockerStatus.ShouldWarnBattery(_blockState.LatestState, _platform))
+        {
+            Add(UiTheme.Banner(
+                "⚠️ Telefon może opóźniać blokadę. Kliknij tutaj i pozwól FocusPoints działać bez ograniczeń baterii.",
+                UiTheme.Warning,
+                _platform.RequestBatteryUnrestricted));
+        }
+
         if (_sync.IsOffline)
         {
             Add(UiTheme.Banner("📡 Tryb offline – wyświetlam ostatni zapisany stan", UiTheme.Border));
