@@ -15,6 +15,10 @@ export class ApiUser {
     return new ApiUser((await response.json()) as DevLoginResponse);
   }
 
+  static fromToken(token: string): ApiUser {
+    return new ApiUser({ token, userId: '', email: '', expiresAtUtc: '' });
+  }
+
   async call<T>(method: string, path: string, body?: unknown): Promise<T> {
     const response = await fetch(`${API_URL}${path}`, {
       method,

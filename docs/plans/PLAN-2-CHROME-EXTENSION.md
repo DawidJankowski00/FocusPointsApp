@@ -94,8 +94,8 @@ src/focus-points-extension/
 - [x] **B.5** Cykl życia Service Workera i odporność
 
 ### Faza C – Interfejs
-- [ ] **C.1** System UI: komponenty bazowe i układ
-- [ ] **C.2** Popup: logowanie, saldo, zadania na dziś, szybki zakup
+- [x] **C.1** System UI: komponenty bazowe i układ
+- [x] **C.2** Popup: logowanie, saldo, zadania na dziś, szybki zakup
 - [ ] **C.3** Panel: lista zadań i projektów
 - [ ] **C.4** Panel: formularz tworzenia zadania (3 tryby, AI, podzadania, kara)
 - [ ] **C.5** Panel: sklep z czasem
