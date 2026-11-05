@@ -21,7 +21,7 @@ Na fizycznym telefonie usługę ułatwień dostępu włączasz ręcznie: Ustawie
 
 - [ ] Włączenie trybu wymaga potwierdzenia, a lista aplikacji pokazuje się z zaznaczonymi polami.
 - [ ] Odznaczona aplikacja działa bez punktów, zaznaczona pokazuje ekran blokady z jej nazwą.
-- [ ] Launcher, klawiatura, telefon, SMS, ustawienia i FocusPoints nigdy nie są blokowane.
+- [ ] Launcher, klawiatura, telefon, SMS, ustawienia i FocusPoints nigdy nie są blokowane; przejście na ekran główny nie otwiera FocusPoints.
 - [ ] Zakup na ekranie blokady odblokowuje na ten czas wszystkie aplikacje.
 - [ ] Budzik: sprawdź, czy dzwoniący alarm nie jest zasłaniany, jeśli aplikacja zegara nie jest odznaczona.
 
@@ -37,14 +37,14 @@ Na fizycznym telefonie usługę ułatwień dostępu włączasz ręcznie: Ustawie
 
 - [ ] Klawiatura i launcher producenta nie wywołują ekranu blokady.
 - [ ] Oszczędzanie baterii producenta nie wyłącza usługi po kilku godzinach.
-- [ ] Xiaomi/HyperOS: Autostart włączony, oszczędzanie baterii „Bez ograniczeń”, karta FocusPoints zablokowana w ostatnich aplikacjach.
+- [ ] Xiaomi/HyperOS: Autostart włączony, oszczędzanie baterii „Bez ograniczeń”, karta FocusPoints zablokowana w ostatnich aplikacjach. Decyzje usługi widać w `adb logcat -s FocusPointsBlocker`.
 - [ ] Czas podpięcia usługi po restarcie telefonu.
 
 ## Znane ograniczenia
 
-- **Xiaomi/HyperOS:** przesunięcie karty w ostatnich aplikacjach zabija proces (`SwipeUpClean`), a usługa zostaje na liście włączonych, lecz niepodpięta. Aplikacja pokazuje wtedy baner; usługę trzeba wyłączyć i włączyć ręcznie.
+- **Xiaomi/HyperOS:** przesunięcie karty w ostatnich aplikacjach zabija proces (`SwipeUpClean`), przycisk czyszczenia także (`OneKeyClean`), a usługa zostaje na liście włączonych, lecz niepodpięta. Aplikacja pokazuje wtedy baner; usługę trzeba wyłączyć i włączyć ręcznie.
 - **`am force-stop` usuwa aplikację z listy włączonych usług dostępności.** Na fizycznym telefonie usługę trzeba potem włączyć ręcznie, dlatego skrypt testowy tego nie robi.
-- **Instalacja buildu Debug** może wywołać natywny `Bus error` i systemowy komunikat o błędzie, gdy system podniesie usługę w trakcie podmiany plików. Po instalacji sprawdź, czy nie ma banera.
+- **Instalacja przez `dotnet build -t:Install` bez `EmbedAssembliesIntoApk=true`** (Fast Deployment): system podnosi usługę w trakcie podmiany plików, proces pada z `Bus error`, a usługa potrafi utknąć w stanie `Binding services` na wiele minut. Skrypt testowy osadza assembly w APK.
 - **Po restarcie telefonu** blokady zaczynają działać dopiero po podpięciu usługi przez system. Na emulatorze bez GPU, w buildzie Debug, trwało to około 3 minut; na telefonie i w buildzie Release powinno być krócej, ale tego nie zmierzono.
 - **Przestawienie zegara telefonu wstecz bez sieci** wydłuża odblokowanie do następnej synchronizacji, bo czas serwera jest szacowany z zegara telefonu. Przestawienie do przodu tylko skraca odblokowanie.
 - **Bez sieci usługa nie odświeża stanu sama:** odświeża go otwarta aplikacja, więc zakup na drugim urządzeniu dociera po jej otwarciu (natychmiastowa synchronizacja to Faza F).

@@ -70,7 +70,8 @@ if (-not $runtimeIdentifier) {
 }
 
 # An explicit runtime identifier keeps emulator and phone builds apart, so a stale APK is never reused.
-dotnet build $project -t:Install -f net10.0-android "-p:RuntimeIdentifier=$runtimeIdentifier" -v q -nologo
+# Embedded assemblies: Fast Deployment rewrites files after the update, and a service restarted by the system crashes on them (Bus error).
+dotnet build $project -t:Install -f net10.0-android "-p:RuntimeIdentifier=$runtimeIdentifier" -p:EmbedAssembliesIntoApk=true -v q -nologo
 if ($LASTEXITCODE -ne 0) {
     Fail 'Build or installation failed.'
 }

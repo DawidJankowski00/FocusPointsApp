@@ -6,6 +6,7 @@ using Android.Telecom;
 using Android.Views.Accessibility;
 using FocusPoints.Mobile.Core.Services;
 using AndroidApplication = Android.App.Application;
+using AndroidLog = Android.Util.Log;
 using AndroidSettings = Android.Provider.Settings;
 
 namespace FocusPoints.Mobile.Platforms.Android.Services;
@@ -30,10 +31,12 @@ public sealed class AndroidPlatformBlockerService : IPlatformBlockerService
         "com.google.android.dialer",
     };
 
+    public const string LogTag = "FocusPointsBlocker";
     private const long AppLabelsMaxAgeMs = 5 * 60 * 1000;
 
     private volatile Dictionary<string, string> _appLabels = [];
     private long _appLabelsRefreshedAt;
+    private readonly Dictionary<(string Package, string Class), bool> _activityWindows = [];
 
     private static Context Context => AndroidApplication.Context;
 
@@ -57,6 +60,29 @@ public sealed class AndroidPlatformBlockerService : IPlatformBlockerService
     {
         RefreshAppLabelsIfStale();
         return _appLabels.ContainsKey(packageName);
+    }
+
+    /// <summary>
+    /// Czy okno to aktywność pakietu, a nie nakładka lub panel systemu (np. ekran -1 launchera Xiaomi),
+    /// który przy przejściu na ekran główny wysyła zdarzenie jak otwierana aplikacja.
+    /// Zapytanie do systemu idzie raz na klasę, potem wynik jest w RAM.
+    /// </summary>
+    public bool IsActivityWindow(string packageName, string? className)
+    {
+        if (string.IsNullOrEmpty(className))
+        {
+            return false;
+        }
+
+        var key = (packageName, className);
+        if (!_activityWindows.TryGetValue(key, out var isActivity))
+        {
+            isActivity = ActivityExists(packageName, className);
+            _activityWindows[key] = isActivity;
+            AndroidLog.Info(LogTag, $"Okno {packageName}/{className}: aktywność={isActivity}");
+        }
+
+        return isActivity;
     }
 
     public string GetAppLabel(string packageName) =>
@@ -140,6 +166,30 @@ public sealed class AndroidPlatformBlockerService : IPlatformBlockerService
 
     private static string? CurrentKeyboardPackage() =>
         AndroidSettings.Secure.GetString(Context.ContentResolver, AndroidSettings.Secure.DefaultInputMethod)?.Split('/')[0];
+
+    private static bool ActivityExists(string packageName, string className)
+    {
+        var component = new ComponentName(packageName, className);
+        try
+        {
+            if (OperatingSystem.IsAndroidVersionAtLeast(33))
+            {
+                Context.PackageManager!.GetActivityInfo(component, PackageManager.ComponentInfoFlags.Of(0));
+            }
+            else
+            {
+#pragma warning disable CA1422 // Starsza ścieżka tylko dla Androida poniżej 13.
+                Context.PackageManager!.GetActivityInfo(component, (PackageInfoFlags)0);
+#pragma warning restore CA1422
+            }
+
+            return true;
+        }
+        catch (PackageManager.NameNotFoundException)
+        {
+            return false;
+        }
+    }
 
     private static IList<ResolveInfo> QueryActivities(PackageManager packageManager, Intent intent)
     {

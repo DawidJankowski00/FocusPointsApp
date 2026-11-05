@@ -5,6 +5,7 @@ using Android.Content;
 using Android.Views.Accessibility;
 using FocusPoints.Mobile.Core.Services;
 using FocusPoints.Shared;
+using AndroidLog = Android.Util.Log;
 
 namespace FocusPoints.Mobile.Platforms.Android.Services;
 
@@ -53,12 +54,15 @@ public sealed class AppBlockerAccessibilityService : AccessibilityService
         }
 
         var blockedByMode = target!.Id == FocusConstants.GlobalTargetId;
-        if ((blockedByMode && !_platform.IsLaunchableApp(packageName))
+        var className = e.ClassName?.ToString();
+        if ((blockedByMode && (!_platform.IsLaunchableApp(packageName) || !_platform.IsActivityWindow(packageName, className)))
             || _platform.IsSystemOrExemptPackage(packageName)
             || !state.ShouldIntercept(packageName))
         {
             return;
         }
+
+        AndroidLog.Info(AndroidPlatformBlockerService.LogTag, $"Blokada {packageName}/{className} ({target.Id})");
 
         var intent = new Intent(this, typeof(MainActivity));
         intent.AddFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop | ActivityFlags.ClearTop);
