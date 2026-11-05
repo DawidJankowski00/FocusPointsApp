@@ -77,7 +77,7 @@ src/focus-points-extension/
 ### Faza 0 – Szkielet
 - [x] **0.1** Inicjalizacja projektu WXT + React + TypeScript
 - [x] **0.2** Tailwind, ESLint, Prettier, Vitest
-- [ ] **0.3** Manifest, uprawnienia, stałe ID rozszerzenia, ikony
+- [x] **0.3** Manifest, uprawnienia, stałe ID rozszerzenia, ikony
 
 ### Faza A – Warstwa danych (`lib/`)
 - [ ] **A.1** Konfiguracja środowisk i typy kontraktu API

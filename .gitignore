@@ -40,3 +40,8 @@ npm-debug.log*
 ## OS & Misc
 .DS_Store
 Thumbs.db
+
+## Chrome Extension signing key (KRYTYCZNE!)
+extension-key.pem
+src/focus-points-extension/test-results/
+src/focus-points-extension/playwright-report/
