@@ -16,6 +16,21 @@ function hostnameOf(url: string | undefined): string | null {
   }
 }
 
+/** Przekierowuje kartę, jeśli jej adres należy do zablokowanego celu. */
+export async function enforceTab(tabId: number, url: string | undefined, targets: BlockedTarget[]): Promise<void> {
+  const hostname = hostnameOf(url);
+  if (hostname === null) {
+    return;
+  }
+
+  const target = targets.find((candidate) => candidate.domains.some((domain) => domainMatches(hostname, domain)));
+  if (target) {
+    await browser.tabs.update(tabId, {
+      url: browser.runtime.getURL(blockedPagePath(target.id) as '/blocked.html'),
+    });
+  }
+}
+
 /** Reguły DNR działają tylko dla nowych nawigacji: już otwarte karty przekierowujemy sami. */
 export async function enforceOpenTabs(targets: BlockedTarget[]): Promise<void> {
   if (targets.length === 0) {
@@ -24,16 +39,8 @@ export async function enforceOpenTabs(targets: BlockedTarget[]): Promise<void> {
 
   const tabs = await browser.tabs.query({});
   for (const tab of tabs) {
-    const hostname = hostnameOf(tab.url);
-    if (tab.id === undefined || hostname === null) {
-      continue;
-    }
-
-    const target = targets.find((candidate) => candidate.domains.some((domain) => domainMatches(hostname, domain)));
-    if (target) {
-      await browser.tabs.update(tab.id, {
-        url: browser.runtime.getURL(blockedPagePath(target.id) as '/blocked.html'),
-      });
+    if (tab.id !== undefined) {
+      await enforceTab(tab.id, tab.url, targets);
     }
   }
 }

@@ -3,6 +3,7 @@ import type { UnlockSession } from '@/lib/api/types';
 
 export const SYNC_ALARM = 'fp:sync';
 export const EXPIRE_ALARM_PREFIX = 'fp:expire:';
+export const BADGE_ALARM = 'fp:badge';
 
 /** Zastępuje setTimeout, który w usypianym Service Workerze nie zadziała. */
 export async function scheduleExpiryAlarms(sessions: UnlockSession[], clockOffsetMs: number, serverNowMs: number) {
@@ -21,6 +22,14 @@ export async function clearExpiryAlarms() {
   await Promise.all(
     alarms.filter((alarm) => alarm.name.startsWith(EXPIRE_ALARM_PREFIX)).map((alarm) => browser.alarms.clear(alarm.name)),
   );
+}
+
+/** Budzi Service Worker, gdy zmienia się tekst na ikonce. */
+export async function scheduleBadgeAlarm(delayMs: number | null, nowMs = Date.now()) {
+  await browser.alarms.clear(BADGE_ALARM);
+  if (delayMs !== null) {
+    await browser.alarms.create(BADGE_ALARM, { when: nowMs + delayMs });
+  }
 }
 
 /** Co minutę: lokalnie zastępuje realtime, łapie zakupy z telefonu i rozliczenie o północy. */

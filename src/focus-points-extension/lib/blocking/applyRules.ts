@@ -3,9 +3,9 @@ import { storage } from 'wxt/storage';
 import { getValidSession } from '@/lib/auth/session';
 import { serverNow } from '@/lib/state/serverClock';
 import { stateItem } from '@/lib/state/store';
-import { clearExpiryAlarms, scheduleExpiryAlarms } from './alarms';
-import { updateBadge } from './badge';
-import { enforceOpenTabs } from './enforceTabs';
+import { clearExpiryAlarms, scheduleBadgeAlarm, scheduleExpiryAlarms } from './alarms';
+import { nextBadgeChangeMs, updateBadge } from './badge';
+import { enforceOpenTabs, enforceTab } from './enforceTabs';
 import {
   assignRuleIds,
   buildRules,
@@ -35,6 +35,7 @@ async function applyOnce(): Promise<void> {
     // Brak sesji oznacza brak blokowania.
     await dnr().updateDynamicRules({ removeRuleIds: current.map((rule) => rule.id), addRules: [] });
     await clearExpiryAlarms();
+    await scheduleBadgeAlarm(null);
     await updateBadge(null);
     return;
   }
@@ -53,12 +54,25 @@ async function applyOnce(): Promise<void> {
   }
 
   await scheduleExpiryAlarms(stored.state.activeUnlocks, stored.clockOffsetMs, nowMs);
+  await scheduleBadgeAlarm(nextBadgeChangeMs(stored, Date.now()));
   await updateBadge(stored);
 
   // Nowa reguła oznacza nową blokadę: otwarte karty też muszą ją odczuć.
   if (addRules.length > 0) {
     const newlyBlockedIds = new Set(addRules.map((rule) => rule.id));
     await enforceOpenTabs(blocked.filter((target) => newlyBlockedIds.has(ruleIds.byTarget[target.id]!)));
+  }
+}
+
+/**
+ * Druga warstwa blokady: reguły DNR nie widzą nawigacji obsłużonych przez service worker strony
+ * ani przejść bez przeładowania. Tak działa np. x.com, jeśli był już otwierany w tej przeglądarce.
+ */
+export async function enforceNavigatedTab(tabId: number, url: string): Promise<void> {
+  const session = await getValidSession();
+  const stored = await stateItem.getValue();
+  if (session && stored) {
+    await enforceTab(tabId, url, computeBlockedTargets(stored.state, serverNow(stored.clockOffsetMs)));
   }
 }
 

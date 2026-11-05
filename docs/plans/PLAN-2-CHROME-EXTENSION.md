@@ -284,6 +284,7 @@ npm install
 - Uśpienie i wybudzenie SW: brak stanu w zmiennych globalnych – wszystko odczytywane ze `storage`.
 - Brak sieci: blokowanie działa na ostatnim znanym stanie; wygaśnięcia liczone z offsetem zegara; po powrocie sieci `fp:sync` aktualizuje stan.
 - Przesunięcie zegara systemowego: okresowa synchronizacja co 1 min usuwa sesje, które serwer uznał za wygasłe (serwer zwraca tylko aktywne sesje wg własnego zegara).
+- Późniejsza zmiana: ikona pokazuje czas do najbliższej blokady, saldo jest w podpowiedzi, a ujemne saldo i `!` zostają jako ostrzeżenia. Pierwotne założenie:
 - Ikona akcji: `action.setBadgeText` z saldem (np. `40`, czerwone tło przy długu, `!` gdy brak połączenia > 5 min, puste gdy wylogowano).
 - Ochrona przed obejściem przez tryb incognito: domyślnie rozszerzenia nie działają w incognito – Ustawienia (C.7) pokazują instrukcję „Zezwól w trybie incognito” i wykrywają stan przez `extension.isAllowedIncognitoAccess()`.
 

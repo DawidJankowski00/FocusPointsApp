@@ -4,7 +4,7 @@ import { fakeBrowser } from 'wxt/testing';
 import type { ActionResponse, BlockedTarget, UnlockSession, UserStateResponse } from '@/lib/api/types';
 import { clearExpiryAlarms, ensureSyncAlarm, scheduleExpiryAlarms, SYNC_ALARM } from '@/lib/blocking/alarms';
 import { applyBlockingFromStorage } from '@/lib/blocking/applyRules';
-import { badgeFor } from '@/lib/blocking/badge';
+import { badgeFor, badgeTitle, formatRemaining, nextBadgeChangeMs } from '@/lib/blocking/badge';
 import { enforceOpenTabs } from '@/lib/blocking/enforceTabs';
 import {
   assignRuleIds,
@@ -158,20 +158,63 @@ describe('enforceOpenTabs', () => {
 
 describe('badgeFor', () => {
   const stored = (points: number, overrides: Partial<StoredState> = {}): StoredState => ({
-    state: { ...base, profile: { ...base.profile, currentPoints: points } },
+    state: { ...base, activeUnlocks: [], profile: { ...base.profile, currentPoints: points } },
     fetchedAtMs: NOW,
     clockOffsetMs: 0,
     lastSyncError: null,
     ...overrides,
   });
 
-  it('shows the balance', () => expect(badgeFor(stored(40), NOW).text).toBe('40'));
+  const withUnlocks = (...remainingMs: number[]): StoredState => {
+    const value = stored(40);
+    value.state = {
+      ...value.state,
+      activeUnlocks: remainingMs.map((ms, i) => ({
+        ...base.activeUnlocks[0]!,
+        id: `u${i}`,
+        expiresAtUtc: new Date(NOW + ms).toISOString(),
+      })),
+    };
+    return value;
+  };
+
+  it('does not show the balance', () => expect(badgeFor(stored(40), NOW).text).toBe(''));
+
+  it('shows the time of the nearest unlock', () => {
+    expect(badgeFor(withUnlocks(30 * 60_000, 5 * 60_000), NOW).text).toBe('5m');
+  });
+
+  it('ignores expired unlocks and uses the server clock', () => {
+    expect(badgeFor(withUnlocks(-1000), NOW).text).toBe('');
+    const shifted = { ...withUnlocks(5 * 60_000), clockOffsetMs: 2 * 60_000 };
+    expect(badgeFor(shifted, NOW).text).toBe('3m');
+  });
+
+  it('formats time so that it fits on the icon', () => {
+    expect(formatRemaining(30_000)).toBe('<1m');
+    expect(formatRemaining(60_000)).toBe('<1m');
+    expect(formatRemaining(60_001)).toBe('2m');
+    expect(formatRemaining(99 * 60_000)).toBe('99m');
+    expect(formatRemaining(99 * 60_000 + 1)).toBe('2h');
+  });
+
+  it('schedules the next change of the text', () => {
+    expect(nextBadgeChangeMs(withUnlocks(4.5 * 60_000), NOW)).toBe(30_000);
+    expect(nextBadgeChangeMs(withUnlocks(45_000), NOW)).toBeNull();
+    expect(nextBadgeChangeMs(withUnlocks(120 * 60_000), NOW)).toBe(21 * 60_000);
+    expect(nextBadgeChangeMs(null, NOW)).toBeNull();
+  });
+
+  it('keeps the balance in the tooltip', () => {
+    expect(badgeTitle(withUnlocks(5 * 60_000), NOW)).toBe('FocusPoints: 40 pkt, najbliższa blokada za 5m');
+  });
+
   it('is red for debt', () => expect(badgeFor(stored(-5), NOW)).toEqual({ text: '-5', color: '#f43f5e' }));
   it('is empty when logged out', () => expect(badgeFor(null, NOW).text).toBe(''));
 
   it('shows ! only after 5 minutes without a connection', () => {
     const offline = stored(40, { lastSyncError: 'x' });
-    expect(badgeFor(offline, NOW + 60_000).text).toBe('40');
+    expect(badgeFor(offline, NOW + 60_000).text).toBe('');
     expect(badgeFor(offline, NOW + 6 * 60_000).text).toBe('!');
   });
 });
@@ -190,7 +233,7 @@ describe('applyBlockingFromStorage', () => {
         }),
       },
     });
-    Object.assign(browser.action, { setBadgeText: vi.fn(async () => {}), setBadgeBackgroundColor: vi.fn(async () => {}) });
+    Object.assign(browser.action, { setBadgeText: vi.fn(async () => {}), setBadgeBackgroundColor: vi.fn(async () => {}), setTitle: vi.fn(async () => {}) });
     await sessionItem.setValue({ token: 't', userId: 'u', email: 'a@b.c', expiresAtUtc: '2999-01-01T00:00:00Z', mode: 'LocalDev' });
   });
 

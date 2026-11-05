@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
-import { EXPIRE_ALARM_PREFIX, ensureSyncAlarm, SYNC_ALARM } from '@/lib/blocking/alarms';
-import { applyBlockingFromStorage } from '@/lib/blocking/applyRules';
+import { BADGE_ALARM, EXPIRE_ALARM_PREFIX, ensureSyncAlarm, SYNC_ALARM } from '@/lib/blocking/alarms';
+import { applyBlockingFromStorage, enforceNavigatedTab } from '@/lib/blocking/applyRules';
 import { syncState } from '@/lib/state/sync';
 
 const STATE_KEYS = ['fp:state', 'fp:session'];
@@ -23,6 +23,12 @@ export default defineBackground(() => {
     }
   });
 
+  browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
+    if (changeInfo.url) {
+      enforceNavigatedTab(tabId, changeInfo.url).catch(logFailure);
+    }
+  });
+
   const onBrowserEvent = () => {
     ensureSyncAlarm().then(syncAndApply).catch(logFailure);
   };
@@ -32,7 +38,7 @@ export default defineBackground(() => {
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === SYNC_ALARM) {
       syncAndApply().catch(logFailure);
-    } else if (alarm.name.startsWith(EXPIRE_ALARM_PREFIX)) {
+    } else if (alarm.name === BADGE_ALARM || alarm.name.startsWith(EXPIRE_ALARM_PREFIX)) {
       applyBlockingFromStorage().catch(logFailure);
     }
   });
