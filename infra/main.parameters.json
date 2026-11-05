@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "chromeExtensionId": { "value": "" },
+    "entraAuthority": { "value": "https://<tenant>.ciamlogin.com/<tenant-id>/v2.0" },
+    "entraAudience": { "value": "<api-client-id>" },
+    "aiEstimatorProvider": { "value": "HeuristicLocal" },
+    "aiEstimatorEndpoint": { "value": "" },
+    "aiEstimatorModel": { "value": "" },
+    "enableCosmosFreeTier": { "value": true }
+  }
+}

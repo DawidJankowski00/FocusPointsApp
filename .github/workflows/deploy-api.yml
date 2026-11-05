@@ -1,0 +1,70 @@
+name: Deploy API
+
+on:
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  check:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      configured: ${{ steps.azure.outputs.configured }}
+    steps:
+      - name: Check Azure configuration
+        id: azure
+        env:
+          CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          APP_NAME: ${{ vars.AZURE_FUNCTIONAPP_NAME }}
+        run: |
+          if [ -n "$CLIENT_ID" ] && [ -n "$APP_NAME" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Azure is not configured yet (infra/README.md); skipping deployment."
+          fi
+
+  deploy:
+    needs: check
+    if: needs.check.outputs.configured == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Publish
+        run: dotnet publish src/FocusPoints.Api/FocusPoints.Api.csproj -c Release -o publish
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ vars.AZURE_FUNCTIONAPP_NAME }}
+          package: publish
+          sku: flexconsumption
+      - name: Smoke test
+        shell: pwsh
+        env:
+          APP_NAME: ${{ vars.AZURE_FUNCTIONAPP_NAME }}
+          SMOKE_TEST_TOKEN: ${{ secrets.SMOKE_TEST_TOKEN }}
+        run: |
+          $baseUrl = "https://$env:APP_NAME.azurewebsites.net/api"
+          if ($env:SMOKE_TEST_TOKEN) {
+            ./scripts/smoke-api.ps1 -BaseUrl $baseUrl -Token $env:SMOKE_TEST_TOKEN
+          }
+          else {
+            $health = Invoke-RestMethod "$baseUrl/health" -MaximumRetryCount 10 -RetryIntervalSec 15
+            if ($health.status -ne 'ok' -or $health.storageStatus -ne 'ok') {
+              throw "Unhealthy: $($health | ConvertTo-Json -Compress)"
+            }
+          }

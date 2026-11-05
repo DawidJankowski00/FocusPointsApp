@@ -82,11 +82,11 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 - [x] **B.12** Skrypt smoke E2E, plik `api.http` i dokumentacja uruchomienia
 
 ### Faza C – Chmura Azure (po lokalnych wersjach klientów)
-- [ ] **C.1** Infrastruktura jako kod (Bicep) i zasoby Azure
-- [ ] **C.2** Microsoft Entra External ID
+- [ ] **C.1** Infrastruktura jako kod (Bicep) i zasoby Azure *(szablon gotowy; `what-if` i wdrożenie czekają na konto Azure)*
+- [ ] **C.2** Microsoft Entra External ID *(walidacja tokenów i dokumentacja gotowe; tenant czeka na użytkownika)*
 - [x] **C.3** Azure SignalR Service (Serverless)
-- [ ] **C.4** CI/CD w GitHub Actions
-- [ ] **C.5** Wdrożenie produkcyjne i smoke test w chmurze
+- [ ] **C.4** CI/CD w GitHub Actions *(CI działa; wdrożenie czeka na konto Azure)*
+- [ ] **C.5** Wdrożenie produkcyjne i smoke test w chmurze *(czeka na konto Azure)*
 
 ---
 
@@ -728,9 +728,9 @@ ExecuteAsync(userId, mutation):
 **Pliki:** `infra/main.bicep`, `infra/main.parameters.json`, `infra/README.md`.
 - Grupa zasobów `rg-focuspoints-prod` (region np. `polandcentral` lub `westeurope`).
 - Cosmos DB for NoSQL z `enableFreeTier: true` (tylko jedno konto Free Tier na subskrypcję), baza `FocusPointsDb`, kontener `UsersData` (`/userId`, `defaultTtl: -1`), przepustowość współdzielona 1000 RU/s.
-- Storage Account (wymagany przez Functions), Function App (plan Flex Consumption lub Consumption, Linux, `dotnet-isolated`).
-  > [!WARNING]
-  > Przed wdrożeniem sprawdź, czy Azure Functions wspiera `.NET 10` w wybranym planie. Jeśli nie – przestaw `FocusPoints.Api` i `FocusPoints.Shared` na `net9.0`/`net8.0` w osobnym commicie (aplikacja Android może referencjonować bibliotekę o niższym TFM).
+- Storage Account (wymagany przez Functions), Function App (plan Flex Consumption, Linux, `dotnet-isolated`, .NET 10).
+  > [!NOTE]
+  > Sprawdzone 2026-11-05: Flex Consumption obsługuje .NET 10 w modelu isolated, a Linux Consumption nie dostanie tej wersji.
 - Application Insights + Log Analytics.
 - Managed Identity Function App z rolą `Cosmos DB Built-in Data Contributor` (połączenie bez klucza: `Cosmos__AccountEndpoint` + `DefaultAzureCredential`).
 - App Settings: `Storage__Provider=Cosmos`, `Auth__Mode=EntraId`, `AiEstimator__*`, `SignalR__*` (na Linuksie nazwy ustawień nie mogą zawierać `:` – w Azure separatorem jest `__`). Sekrety (klucz LLM) w Key Vault z referencjami `@Microsoft.KeyVault(...)`.

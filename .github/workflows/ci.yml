@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build FocusPoints.Backend.slnf -warnaserror
+      - name: Test
+        run: dotnet test FocusPoints.Backend.slnf --no-build
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for the extension project
+        id: project
+        run: |
+          if [ -f src/focus-points-extension/package.json ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v4
+        if: steps.project.outputs.exists == 'true'
+        with:
+          node-version: 22
+      - name: Build and test
+        if: steps.project.outputs.exists == 'true'
+        working-directory: src/focus-points-extension
+        run: |
+          npm ci
+          npm run compile
+          npm test
+          npm run build
+
+  android:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for the mobile project
+        id: project
+        shell: bash
+        run: |
+          if [ -f src/FocusPoints.Mobile/FocusPoints.Mobile.csproj ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-dotnet@v4
+        if: steps.project.outputs.exists == 'true'
+        with:
+          global-json-file: global.json
+      - name: Build
+        if: steps.project.outputs.exists == 'true'
+        run: |
+          dotnet workload install maui-android
+          dotnet build src/FocusPoints.Mobile/FocusPoints.Mobile.csproj -f net10.0-android -warnaserror

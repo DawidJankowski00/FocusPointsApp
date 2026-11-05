@@ -7,7 +7,7 @@ Jedyne źródło prawdy dla klientów (Plan 2 – Chrome, Plan 3 – Android). T
 - **Adres bazowy:** lokalnie `http://localhost:7071/api`, na emulatorze Androida `http://10.0.2.2:7071/api`.
 - **Format:** JSON w `camelCase`, enumy jako stringi (`"WeekendHalfBank"`), `null` wysyłany jawnie.
 - **Daty:** `DateOnly` jako `"2026-11-04"`, `DateTime` zawsze w UTC jako ISO 8601 z `Z` (`"2026-11-04T18:00:00Z"`).
-- **Autoryzacja:** nagłówek `Authorization: Bearer <token>`. W trybie `LocalDev` token wydaje `POST /dev/login` (można też użyć nagłówka `X-Dev-UserId`), w trybie `EntraId` token wydaje Microsoft Entra External ID.
+- **Autoryzacja:** nagłówek `Authorization: Bearer <token>`. W trybie `LocalDev` token wydaje `POST /dev/login` (można też użyć nagłówka `X-Dev-UserId`). W trybie `EntraId` token wydaje Microsoft Entra External ID: klient prosi o zakres `api://<api-client-id>/access_as_user`, API sprawdza wystawcę, odbiorcę i podpis, a `userId` to `entra_<oid>`. Nagłówek `X-Dev-UserId` i `POST /dev/login` nie działają wtedy (`404` dla logowania).
 - **Server-Authoritative:** klient nigdy nie wysyła salda ani czasu wygaśnięcia. Punkty i `expiresAtUtc` liczy serwer.
 - **Każda mutacja** zwraca `ActionResponse` z pełnym, świeżym stanem, więc klient nie musi wywoływać dodatkowo `GET /state`.
 
