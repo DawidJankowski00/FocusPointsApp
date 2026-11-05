@@ -41,8 +41,12 @@ public sealed class AppShell : Shell
         Loaded += (_, _) => _ = PresentPendingInterceptAsync();
     }
 
-    private static ShellContent Tab(string title, string route, ContentPage page) =>
-        new() { Title = title, Route = route, Content = page };
+    private static ShellContent Tab(string title, string route, ContentPage page)
+    {
+        // Tytuł jest w treści ekranu; pasek nawigacji został tylko na podstronach z przyciskiem Wstecz.
+        SetNavBarIsVisible(page, false);
+        return new ShellContent { Title = title, Route = route, Content = page };
+    }
 
     private async Task PresentPendingInterceptAsync()
     {

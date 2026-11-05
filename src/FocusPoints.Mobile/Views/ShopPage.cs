@@ -19,6 +19,7 @@ public sealed class ShopPage : ContentPage
     private readonly Label _error = UiTheme.Body(null, UiTheme.DebtText);
     private readonly VerticalStackLayout _unlocks = UiTheme.Stack(6);
     private readonly IDispatcherTimer _timer;
+    private readonly Dictionary<string, Label> _unlockLabels = [];
     private IReadOnlyList<PurchaseOption> _renderedOptions = [];
 
     public ShopPage(ShopViewModel viewModel, StatusBanners banners)
@@ -60,8 +61,19 @@ public sealed class ShopPage : ContentPage
         _timer.Interval = TimeSpan.FromSeconds(1);
         _timer.Tick += (_, _) => viewModel.Tick();
 
-        viewModel.PropertyChanged += (_, _) => Dispatcher.Dispatch(Render);
+        viewModel.PropertyChanged += (_, e) => Dispatcher.Dispatch(() =>
+        {
+            if (e.PropertyName == nameof(ShopViewModel.ActiveUnlocks))
+            {
+                RenderUnlocks();
+            }
+            else
+            {
+                Render();
+            }
+        });
         Render();
+        RenderUnlocks();
     }
 
     protected override void OnAppearing()
@@ -110,21 +122,43 @@ public sealed class ShopPage : ContentPage
         _message.IsVisible = !string.IsNullOrEmpty(vm.StatusMessage);
         _error.Text = vm.ErrorMessage;
         _error.IsVisible = !string.IsNullOrEmpty(vm.ErrorMessage);
+    }
+
+    /// <summary>Odliczanie zmienia tylko tekst: przyciski muszą zostać pod palcem użytkownika.</summary>
+    private void RenderUnlocks()
+    {
+        var rows = _viewModel.ActiveUnlocks;
+        if (rows.Select(row => row.Id).SequenceEqual(_unlockLabels.Keys))
+        {
+            foreach (var row in rows)
+            {
+                _unlockLabels[row.Id].Text = $"{row.Label}: {row.Remaining}";
+            }
+
+            if (rows.Count > 0)
+            {
+                return;
+            }
+        }
 
         _unlocks.Clear();
-        if (vm.ActiveUnlocks.Count == 0)
+        _unlockLabels.Clear();
+        if (rows.Count == 0)
         {
             _unlocks.Add(UiTheme.Muted("Brak aktywnych odblokowań."));
         }
 
-        foreach (var unlock in vm.ActiveUnlocks)
+        foreach (var unlock in rows)
         {
+            var label = UiTheme.Body($"{unlock.Label}: {unlock.Remaining}");
+            _unlockLabels[unlock.Id] = label;
+
             var column = UiTheme.Stack(4);
-            column.Add(UiTheme.Body($"{unlock.Label}: {unlock.Remaining}"));
+            column.Add(label);
             if (unlock.AndroidPackageName is { } package)
             {
                 var launch = UiTheme.SecondaryButton("Uruchom aplikację");
-                launch.Clicked += (_, _) => vm.LaunchApp(package);
+                launch.Clicked += (_, _) => _viewModel.LaunchApp(package);
                 column.Add(launch);
             }
 

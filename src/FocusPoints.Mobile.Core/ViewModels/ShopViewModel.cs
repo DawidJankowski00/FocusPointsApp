@@ -105,10 +105,16 @@ public sealed partial class ShopViewModel : ViewModelBase, IDisposable
         var state = _blockState.LatestState;
         var now = _blockState.EstimatedServerUtcNow;
 
-        ActiveUnlocks = (state?.ActiveUnlocks ?? [])
+        var rows = (state?.ActiveUnlocks ?? [])
             .Where(session => session.ExpiresAtUtc > now)
             .Select(session => ToRow(session, state!.BlockedTargets, now))
             .ToList();
+
+        // Odliczanie działa co sekundę: bez zmian nie budzimy widoku.
+        if (!rows.SequenceEqual(ActiveUnlocks))
+        {
+            ActiveUnlocks = rows;
+        }
     }
 
     private static UnlockRow ToRow(UnlockSession session, List<BlockedTarget> targets, DateTime now)

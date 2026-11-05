@@ -115,10 +115,10 @@ src/FocusPoints.Mobile/              # net10.0-android
 - [x] **C.1** Nawigacja `AppShell` (4 zakładki + modal blokady), motyw ciemny i komponenty współdzielone
 - [x] **C.2** Zakładka **Ustawienia** (`SettingsViewModel` + `SettingsPage`): logowanie LocalDev, status AccessibilityService, tryb rollover, strefa czasowa
 - [x] **C.3** Zakładka **Zadania i Projekty – Lista** (`TasksViewModel` + `TasksPage`): saldo, dług punktowy, filtry, odhaczanie zadań i podzadań z paskiem postępu
-- [ ] **C.4** Modal **Dodawanie Zadania/Projektu** (`CreateTaskViewModel` + `CreateTaskModalPage`): 3 tryby punktacji, „✨ Wyceń z AI”, podzadania i kary
-- [ ] **C.5** Zakładka **Sklep z Czasem** (`ShopViewModel` + `ShopPage`): pakiety 5/15/30 min, suwak własny, odliczanie na żywo
-- [ ] **C.6** Zakładka **Blokady** (`TargetsViewModel` + `TargetsPage`): wybór zainstalowanych aplikacji z telefonu, presety, przełączniki
-- [ ] **C.7** Widok **Historii Punktów** (`HistoryViewModel` + `HistoryPage`)
+- [x] **C.4** Modal **Dodawanie Zadania/Projektu** (`CreateTaskViewModel` + `CreateTaskModalPage`): 3 tryby punktacji, „✨ Wyceń z AI”, podzadania i kary
+- [x] **C.5** Zakładka **Sklep z Czasem** (`ShopViewModel` + `ShopPage`): pakiety 5/15/30 min, suwak własny, odliczanie na żywo
+- [x] **C.6** Zakładka **Blokady** (`TargetsViewModel` + `TargetsPage`): wybór zainstalowanych aplikacji z telefonu, presety, przełączniki
+- [x] **C.7** Widok **Historii Punktów** (`HistoryViewModel` + `HistoryPage`)
 
 ### Faza D – Odporność, praca offline i przypadki brzegowe Androida
 - [ ] **D.1** Zachowanie po restarcie telefonu i zabiciu procesu UI przez system

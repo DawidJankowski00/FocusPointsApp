@@ -2,6 +2,7 @@ using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
+using AndroidX.Core.View;
 using FocusPoints.Mobile.Core.Services;
 using FocusPoints.Mobile.Platforms.Android.Services;
 
@@ -17,6 +18,13 @@ public class MainActivity : MauiAppCompatActivity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+
+        // Ciemny motyw aplikacji: ikony paska statusu muszą być jasne.
+        if (Window is { } window && WindowCompat.GetInsetsController(window, window.DecorView) is { } controller)
+        {
+            controller.AppearanceLightStatusBars = false;
+        }
+
         HandleIntercept(Intent);
     }
 

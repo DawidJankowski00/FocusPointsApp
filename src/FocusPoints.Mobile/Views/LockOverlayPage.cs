@@ -54,7 +54,7 @@ public sealed class LockOverlayPage : ContentPage
 
     private void Render()
     {
-        _title.Text = $"🔒 {_viewModel.BlockedAppName} jest zablokowana";
+        _title.Text = $"🔒 {_viewModel.BlockedAppName}: dostęp zablokowany";
         _points.Text = $"Saldo: {_viewModel.CurrentPoints} pkt";
         _debt.IsVisible = _viewModel.HasPointDebt;
         _error.Text = _viewModel.ErrorMessage;
