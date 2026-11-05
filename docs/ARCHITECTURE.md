@@ -141,7 +141,7 @@ Reset punktów oraz naliczanie kar działają leniwie (Lazy Evaluation) przy ż�
           - Najpierw pomniejsz `weekendBankPoints` (jeśli użytkownik ma tam środki w dni robocze).
           - Pozostałą kwotę kary odejmij od `currentPoints` nowego dnia:
             - przy `allowNegativeBalance == true`: z dolnym limitem `FocusConstants.MinPointsBalance = -100` (Point Debt),
-            - przy `allowNegativeBalance == false`: z dolnym limitem `0`.
+            - przy `allowNegativeBalance == false`: z dolnym limitem `0` (istniejący dług pozostaje bez zmian).
      4. **Reset zadań cyklicznych na `startingDay`:**
         - Dla zadań z `isRecurringDaily == true` ustaw `isCompletedToday = false` (oraz zresetuj ich ewentualne podzadania).
    - Zapisz `lastDailyResetDate = obecnaDataLokalna`.

@@ -40,9 +40,9 @@ flowchart TD
 ## ✅ Zbiorczy Status Realizacji Projektu
 
 ### 🟦 PLAN 1: Fundament i Backend ([`docs/plans/PLAN-1-BACKEND.md`](./plans/PLAN-1-BACKEND.md))
-- [ ] **P1-0: Środowisko i szkielet rozwiązania (`0.1` – `0.3`)**
+- [x] **P1-0: Środowisko i szkielet rozwiązania (`0.1` – `0.3`)**
   - Weryfikacja SDK (.NET 10, Azure Functions Core Tools, Node.js), wybór trybu bazy lokalnej (`Cosmos Emulator` vs `InMemory` z zapisem JSON), utworzenie `FocusPoints.sln`, `FocusPoints.Backend.slnf`, `Directory.Build.props`, `Directory.Packages.props`.
-- [ ] **P1-A: Wspólna logika domenowa `FocusPoints.Shared` (`A.1` – `A.9`)**
+- [x] **P1-A: Wspólna logika domenowa `FocusPoints.Shared` (`A.1` – `A.9`)**
   - Stałe biznesowe (`FocusConstants`), modele dokumentów, `FocusJson.Options`, kontrakty i kody błędów, specyfikacja `docs/API-CONTRACT.md`.
   - `PointsCalculator` (3 tryby: `Manual`, `TimeBased` `0.66`, `AiEstimated` parzyste `2..120`, premia projektowa `+25%`, domyślna kara `50%`).
   - `PointsLedgerService`: ukończenie zadań i podzadań, rozliczanie północy (`DailyReset`, `WeekendHalfBank`), kary i Dług Punktowy (`MinPointsBalance = -100`), zakup odblokowania i `BlockEvaluator`. Pokrycie testami xUnit ≥ 90%.

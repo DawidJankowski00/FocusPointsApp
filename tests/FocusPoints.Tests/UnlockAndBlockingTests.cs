@@ -1,3 +1,4 @@
+using FocusPoints.Shared;
 using FocusPoints.Shared.Contracts;
 using FocusPoints.Shared.Domain;
 using FocusPoints.Shared.Errors;

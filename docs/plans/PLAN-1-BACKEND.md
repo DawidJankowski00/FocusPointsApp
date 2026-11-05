@@ -65,7 +65,7 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 - [x] **A.6** Ukończenie zadań i podzadań (z premią projektową)
 - [x] **A.7** Rozliczenie dnia: `DailyReset`, `WeekendHalfBank`, kary i Dług Punktowy
 - [x] **A.8** Zakup odblokowania i `BlockEvaluator`
-- [ ] **A.9** Przegląd fazy A i pokrycie testami
+- [x] **A.9** Przegląd fazy A i pokrycie testami
 
 ### Faza B – Backend lokalny (`FocusPoints.Api`)
 - [ ] **B.1** Szkielet Azure Functions + `GET /api/health`
@@ -363,7 +363,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 ---
 
 ### Krok A.6 – Ukończenie zadań i podzadań
-**Pliki:** `Domain/UserAggregate.cs`, `Domain/DomainResult.cs`, `Services/PointsLedgerService.cs` (część 1).
+**Pliki:** `Domain/UserAggregate.cs`, `Domain/DomainResult.cs`, `Services/PointsLedgerService.cs`.
 
 **`UserAggregate`:** `Profile`, `Tasks`, `BlockedTargets`, `UnlockSessions` (kopie robocze). **`DomainResult`:** zmienione dokumenty (`ChangedTasks`, `DeletedTaskIds`, `ChangedTargets`, `DeletedTargetIds`, `ChangedUnlocks`, `ProfileChanged`), `NewLedgerEntries`, `PointsDelta`, `Message`.
 
@@ -387,7 +387,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 ---
 
 ### Krok A.7 – Rozliczenie dnia, kary i Dług Punktowy
-**Plik:** `Services/PointsLedgerService.cs` (część 2) – metoda `EvaluateDailyRollover(aggregate, utcNow) → DailyRolloverSummary`.
+**Plik:** `Services/PointsLedgerService.Rollover.cs` – metoda `EvaluateDailyRollover(aggregate, utcNow) → DailyRolloverSummary`.
 
 **Algorytm (doprecyzowana wersja `ARCHITECTURE.md` §3):**
 1. `today = UserClock.GetLocalDate(utcNow, profile.TimeZoneId)`.
@@ -443,7 +443,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 ---
 
 ### Krok A.8 – Zakup odblokowania i `BlockEvaluator`
-**Pliki:** `Services/PointsLedgerService.cs` (część 3), `Services/BlockEvaluator.cs`, `Validation/TargetValidator.cs`.
+**Pliki:** `Services/PointsLedgerService.Unlocks.cs`, `Services/BlockEvaluator.cs`, `Validation/TargetValidator.cs`.
 
 **`PurchaseUnlock(aggregate, targetId, minutes, utcNow)`:**
 1. `minutes` poza `1..120` → `VALIDATION_FAILED`.
