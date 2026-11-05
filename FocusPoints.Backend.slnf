@@ -1,0 +1,9 @@
+{
+  "solution": {
+    "path": "FocusPoints.sln",
+    "projects": [
+      "src/FocusPoints.Shared/FocusPoints.Shared.csproj",
+      "tests/FocusPoints.Tests/FocusPoints.Tests.csproj"
+    ]
+  }
+}

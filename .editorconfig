@@ -1,0 +1,22 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{json,ts,tsx,js,mjs,yml,yaml,csproj,props,slnf}]
+indent_style = space
+indent_size = 2
+
+[*.cs]
+indent_style = space
+indent_size = 4
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_when_type_is_apparent = true:suggestion
+dotnet_diagnostic.IDE0161.severity = warning
+
+[tests/**.cs]
+# Nazwy testów xUnit używają podkreśleń: Metoda_Warunek_Wynik.
+dotnet_diagnostic.CA1707.severity = none

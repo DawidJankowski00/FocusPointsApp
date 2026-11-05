@@ -52,9 +52,9 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 ## 3. Tabela statusu kroków
 
 ### Faza 0 – Środowisko i szkielet
-- [ ] **0.1** Weryfikacja narzędzi deweloperskich
-- [ ] **0.2** Lokalny magazyn danych (Cosmos DB Emulator lub tryb InMemory)
-- [ ] **0.3** Szkielet repozytorium i rozwiązania .NET
+- [x] **0.1** Weryfikacja narzędzi deweloperskich
+- [x] **0.2** Lokalny magazyn danych (Cosmos DB Emulator lub tryb InMemory)
+- [x] **0.3** Szkielet repozytorium i rozwiązania .NET
 
 ### Faza A – Wspólna logika domenowa (`FocusPoints.Shared`)
 - [ ] **A.1** Stałe i enumy
