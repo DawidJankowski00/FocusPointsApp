@@ -72,17 +72,17 @@ flowchart TD
 ---
 
 ### 🟩 PLAN 3: Aplikacja Mobilna Android ([`docs/plans/PLAN-3-MOBILE-ANDROID.md`](./plans/PLAN-3-MOBILE-ANDROID.md))
-- [ ] **P3-0: Środowisko Android i szkielet `.NET MAUI` (`0.1` – `0.3`)**
+- [x] **P3-0: Środowisko Android i szkielet `.NET MAUI` (`0.1` – `0.3`)**
   - Weryfikacja Android SDK / `adb` / AVD, projekty `FocusPoints.Mobile` (`net10.0-android`) i `FocusPoints.Mobile.Core` (`net10.0`, ViewModele i serwisy), uprawnienia w `AndroidManifest.xml` i konfiguracja sieci dev (`10.0.2.2`).
-- [ ] **P3-A: Cache SQLite, migawka RAM i klient API (`A.1` – `A.4`)**
+- [x] **P3-A: Cache SQLite, migawka RAM i klient API (`A.1` – `A.4`)**
   - `InMemoryBlockState` (< 1 ms, `ServerClockOffset`, debounce), `LocalCacheDatabase` (SQLite), `FocusMobileApiClient` oraz `SyncCoordinator`.
-- [ ] **P3-B: Natywny bloker `AccessibilityService` i Ekran Blokady (`B.1` – `B.4`)**
+- [x] **P3-B: Natywny bloker `AccessibilityService` i Ekran Blokady (`B.1` – `B.4`)**
   - `AndroidPlatformBlockerService` (biała lista pakietów systemowych, launchera i klawiatury), `AppBlockerAccessibilityService`, przechwytywanie w `MainActivity` (`SingleTop`) oraz modalny `LockOverlayPage` z blokadą przycisku Wstecz i automatycznym uruchomieniem odblokowanej aplikacji.
-- [ ] **P3-C: Warstwa MVVM i Widoki główne (`C.1` – `C.7`)**
+- [x] **P3-C: Warstwa MVVM i Widoki główne (`C.1` – `C.7`)**
   - Nawigacja `AppShell`, zakładki: **Ustawienia** (z testem połączenia `/api/health` i statusem blokera), **Zadania i Projekty**, modal **Dodawania Zadania** (3 tryby + AI + podzadania + kara), **Sklep z Czasem**, **Blokady** (wybór zainstalowanych aplikacji + presety) oraz **Historia Punktów**.
-- [ ] **P3-D: Odporność offline i restarty systemu (`D.1` – `D.3`)**
+- [x] **P3-D: Odporność offline i restarty systemu (`D.1` – `D.3`)**
   - Samodzielna hydratacja `AccessibilityService` z SQLite po restarcie telefonu, baner ostrzegawczy przy wyłączonych ułatwieniach dostępu, obsługa trybu offline.
-- [ ] **P3-E: Testy jednostkowe ViewModeli i automatyzacja `adb` (`E.1` – `E.2`)**
+- [x] **P3-E: Testy jednostkowe ViewModeli i automatyzacja `adb` (`E.1` – `E.2`)**
   - Testy xUnit dla ViewModeli i `InMemoryBlockState` oraz skrypt `scripts/test-android-adb.ps1` z listą kontrolną `docs/testing/ANDROID-CHECKLIST.md`.
 - [ ] **P3-F: Chmura, MSAL, SignalR i wydanie `.apk`/`.aab` (`F.1` – `F.3`)**
   - Synchronizacja SignalR, logowanie MSAL (Entra External ID) oraz podpisany build produkcyjny Release.

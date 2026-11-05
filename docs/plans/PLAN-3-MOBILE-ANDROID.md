@@ -126,13 +126,13 @@ src/FocusPoints.Mobile/              # net10.0-android
 - [x] **D.3** Obsługa braku sieci, timeoutów i błędów API (czytelne komunikaty po polsku)
 
 ### Faza E – Testy jednostkowe ViewModeli i testy na emulatorze (`adb`)
-- [ ] **E.1** Testy jednostkowe ViewModeli i `InMemoryBlockState` w `FocusPoints.Tests`
-- [ ] **E.2** Skrypt testowy `scripts/test-android-adb.ps1` i ręczna lista kontrolna `docs/testing/ANDROID-CHECKLIST.md`
+- [x] **E.1** Testy jednostkowe ViewModeli i `InMemoryBlockState` w `FocusPoints.Tests`
+- [x] **E.2** Skrypt testowy `scripts/test-android-adb.ps1` i ręczna lista kontrolna `docs/testing/ANDROID-CHECKLIST.md`
 
 ### Faza F – Chmura Azure, MSAL Entra ID, SignalR i wydanie produkcyjne
-- [ ] **F.1** Synchronizacja czasu rzeczywistego (`SignalR.Client`)
-- [ ] **F.2** Logowanie Microsoft Entra External ID (`MSAL.NET`)
-- [ ] **F.3** Konfiguracja Release, podpisywanie pakietu `.apk` / `.aab` i optymalizacja AOT/Trimming
+- [ ] **F.1** Synchronizacja czasu rzeczywistego (`SignalR.Client`) *(czeka na Plan 1, C.3 w chmurze)*
+- [ ] **F.2** Logowanie Microsoft Entra External ID (`MSAL.NET`) *(czeka na Plan 1, C.2)*
+- [ ] **F.3** Konfiguracja Release, podpisywanie pakietu `.apk` / `.aab` i optymalizacja AOT/Trimming *(czeka na adres produkcyjny API)*
 
 ---
 

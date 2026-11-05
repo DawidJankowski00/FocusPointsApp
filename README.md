@@ -5,7 +5,7 @@ System produktywności łączący menedżer zadań z twardym blokerem rozpraszac
 Wykonuj zaplanowane zadania, zdobywaj punkty i wymieniaj je w **Sklepie z Czasem** na minuty dostępu do zablokowanych aplikacji i stron (np. YouTube, X).
 
 > [!NOTE]
-> **Status:** backend i rozszerzenie Chrome działają lokalnie. Aplikacja Android i wdrożenie w chmurze powstaną zgodnie z [`docs/ROADMAP.md`](./docs/ROADMAP.md).
+> **Status:** backend, rozszerzenie Chrome i aplikacja Android działają lokalnie. Wdrożenie w chmurze powstanie zgodnie z [`docs/ROADMAP.md`](./docs/ROADMAP.md).
 
 ## ✨ Główne założenia
 * **Przelicznik czasu:** `2 punkty = 1 minuta` odblokowania.
