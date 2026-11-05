@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using Android.AccessibilityServices;
 using Android.Content.PM;
 using Android.Graphics;
@@ -22,12 +24,15 @@ namespace FocusPoints.Mobile.Platforms.Android.Services;
 /// Prototyp: rysuje szarą kopię ikony nad ikoną zablokowanej aplikacji na ekranie głównym.
 /// Launcher należy do producenta, więc pozycje ikon czytamy z drzewa dostępności launchera.
 /// Stuknięcia przechodzą przez nakładkę, a treść innych aplikacji nie jest odczytywana.
+/// Odczyt idzie w tle, jeden naraz: każdy węzeł drzewa to zapytanie do innego procesu,
+/// a launcher podczas przesuwania strony wysyła zdarzenia szybciej, niż da się je obsłużyć.
 /// </summary>
 internal sealed class LauncherIconOverlay : IDisposable
 {
-    private const int RefreshDelayMs = 150;
-    private const int AfterScrollDelayMs = 300;
+    private const int RefreshDelayMs = 16;
     private const int RetryWithoutLabelsMs = 1000;
+    private const int MaxCachedIcons = 64;
+    private const long DefaultNotificationTimeoutMs = 100;
 
     // Zmierzone co do piksela na launcherze Xiaomi: w komórce szerokości 301 px ikona ma 191 px i promień rogów 51 px.
     private const float IconWidthRatio = 191f / 301f;
@@ -41,11 +46,18 @@ internal sealed class LauncherIconOverlay : IDisposable
     private readonly AndroidPlatformBlockerService _platform;
     private readonly Handler _handler = new(Looper.MainLooper!);
     private readonly Dictionary<(string Package, int Size), Bitmap> _icons = [];
+    private readonly Dictionary<string, ImageView> _views = [];
+    private readonly ConcurrentDictionary<string, bool> _exemptPackages = new();
     private readonly ColorMatrixColorFilter _grayscale;
     private FrameLayout? _root;
     private string _shownIcons = string.Empty;
+    private volatile string? _launcherPackage;
     private bool _refreshPending;
+    private bool _refreshRunning;
+    private bool _refreshAgain;
     private bool _launcherEventsEnabled;
+    private bool _disposed;
+    private int _windowGeneration;
 
     public LauncherIconOverlay(AccessibilityService service, AndroidPlatformBlockerService platform)
     {
@@ -59,12 +71,14 @@ internal sealed class LauncherIconOverlay : IDisposable
 
     public void Start()
     {
+        _launcherPackage = AndroidPlatformBlockerService.GetLauncherPackage();
         InMemoryBlockState.Current.StateChanged += OnBlockStateChanged;
         ScheduleRefresh(RefreshDelayMs);
     }
 
     public void Dispose()
     {
+        _disposed = true;
         InMemoryBlockState.Current.StateChanged -= OnBlockStateChanged;
         _handler.RemoveCallbacksAndMessages(null);
         Hide();
@@ -80,78 +94,105 @@ internal sealed class LauncherIconOverlay : IDisposable
             return;
         }
 
-        var fromLauncher = packageName == AndroidPlatformBlockerService.GetLauncherPackage();
         switch (e.EventType)
         {
             case EventTypes.WindowStateChanged:
-                if (!fromLauncher)
+                _launcherPackage = AndroidPlatformBlockerService.GetLauncherPackage();
+                _exemptPackages.Clear();
+                if (packageName != _launcherPackage)
                 {
+                    _windowGeneration++;
                     Hide();
                 }
 
                 ScheduleRefresh(RefreshDelayMs);
                 break;
 
-            case EventTypes.ViewScrolled when fromLauncher:
-                // Szare ikony nie nadążyłyby za przesuwaniem strony: wracają po jego końcu.
-                Hide();
-                ScheduleRefresh(AfterScrollDelayMs);
-                break;
-
-            case EventTypes.WindowContentChanged when fromLauncher:
+            case EventTypes.WindowContentChanged when packageName == _launcherPackage:
                 ScheduleRefresh(RefreshDelayMs);
                 break;
         }
     }
 
-    private void OnBlockStateChanged(object? sender, EventArgs e) => ScheduleRefresh(RefreshDelayMs);
+    private void OnBlockStateChanged(object? sender, EventArgs e) =>
+        _handler.Post(() => ScheduleRefresh(RefreshDelayMs));
 
     private void ScheduleRefresh(int delayMs)
     {
-        if (_refreshPending)
+        if (_disposed)
         {
             return;
         }
 
-        _refreshPending = true;
-        _handler.PostDelayed(Refresh, delayMs);
+        if (_refreshRunning)
+        {
+            _refreshAgain = true;
+        }
+        else if (!_refreshPending)
+        {
+            _refreshPending = true;
+            _handler.PostDelayed(StartRefresh, delayMs);
+        }
     }
 
-    private void Refresh()
+    private void StartRefresh()
     {
         _refreshPending = false;
-        _platform.RefreshAppLabelsIfStale();
-
-        var launcher = AndroidPlatformBlockerService.GetLauncherPackage();
-        var root = _service.RootInActiveWindow;
-        if (root is null || root.PackageName?.ToString() != launcher)
+        if (_disposed)
         {
-            SetLauncherEventsEnabled(false);
-            Hide();
             return;
         }
 
-        SetLauncherEventsEnabled(true);
-        if (!_platform.HasAppLabels)
+        _refreshRunning = true;
+        var generation = _windowGeneration;
+        _ = Task.Run(() =>
         {
-            ScheduleRefresh(RetryWithoutLabelsMs);
-            return;
+            List<(string Package, AndroidRect Bounds)>? icons = null;
+            var timer = Stopwatch.StartNew();
+            try
+            {
+                icons = ReadBlockedIcons();
+            }
+            finally
+            {
+                AndroidLog.Debug(AndroidPlatformBlockerService.LogTag, $"Odczyt ikon: {timer.ElapsedMilliseconds} ms");
+                _handler.Post(() => FinishRefresh(icons, generation));
+            }
+        });
+    }
+
+    /// <summary>Wątek w tle. Null: na wierzchu nie ma launchera.</summary>
+    private List<(string Package, AndroidRect Bounds)>? ReadBlockedIcons()
+    {
+        _platform.RefreshAppLabelsIfStale();
+
+        var root = _service.RootInActiveWindow;
+        if (root is null || root.PackageName?.ToString() != _launcherPackage)
+        {
+            return null;
         }
 
         var icons = new List<(string Package, AndroidRect Bounds)>();
         CollectBlockedIcons(root, icons);
-        Show(icons);
+        return icons;
     }
 
     private void CollectBlockedIcons(AccessibilityNodeInfo node, List<(string Package, AndroidRect Bounds)> icons)
     {
+        var className = node.ClassName;
+        if (className is not null && className.EndsWith("AppWidgetHostView", StringComparison.Ordinal))
+        {
+            // Widżety to najgłębsza część drzewa, a ikon aplikacji w nich nie ma.
+            return;
+        }
+
         var label = node.Text;
         if (!string.IsNullOrEmpty(label)
             && node.Clickable
             && node.VisibleToUser
             && _platform.GetPackageForLabel(label) is { } packageName
             && InMemoryBlockState.Current.TryMatchBlockedPackage(packageName, out _)
-            && !_platform.IsSystemOrExemptPackage(packageName))
+            && !_exemptPackages.GetOrAdd(packageName, _platform.IsSystemOrExemptPackage))
         {
             var bounds = new AndroidRect();
             node.GetBoundsInScreen(bounds);
@@ -164,6 +205,39 @@ internal sealed class LauncherIconOverlay : IDisposable
             {
                 CollectBlockedIcons(child, icons);
             }
+        }
+    }
+
+    private void FinishRefresh(List<(string Package, AndroidRect Bounds)>? icons, int generation)
+    {
+        _refreshRunning = false;
+        if (_disposed)
+        {
+            return;
+        }
+
+        // Odczyt sprzed otwarcia aplikacji nie może narysować ikon nad tą aplikacją.
+        if (generation == _windowGeneration)
+        {
+            SetLauncherEventsEnabled(icons is not null);
+            if (icons is null)
+            {
+                Hide();
+            }
+            else
+            {
+                Show(icons);
+            }
+        }
+
+        if (_refreshAgain || generation != _windowGeneration)
+        {
+            _refreshAgain = false;
+            ScheduleRefresh(RefreshDelayMs);
+        }
+        else if (icons is not null && !_platform.HasAppLabels)
+        {
+            ScheduleRefresh(RetryWithoutLabelsMs);
         }
     }
 
@@ -182,34 +256,51 @@ internal sealed class LauncherIconOverlay : IDisposable
         }
 
         var root = EnsureRoot();
-        root.RemoveAllViews();
+        var shown = new HashSet<string>();
         foreach (var (packageName, bounds) in icons)
         {
-            AddIcon(root, packageName, bounds);
+            if (PlaceIcon(root, packageName, bounds))
+            {
+                shown.Add(packageName);
+            }
+        }
+
+        foreach (var (packageName, view) in _views)
+        {
+            view.Visibility = shown.Contains(packageName) ? ViewStates.Visible : ViewStates.Gone;
         }
 
         _shownIcons = shownIcons;
-        AndroidLog.Info(AndroidPlatformBlockerService.LogTag, $"Szare ikony: {shownIcons}");
     }
 
-    private void AddIcon(FrameLayout root, string packageName, AndroidRect bounds)
+    /// <summary>Przy samym przesunięciu zmienia tylko pozycję widoku: bez układania całego okna od nowa.</summary>
+    private bool PlaceIcon(FrameLayout root, string packageName, AndroidRect bounds)
     {
         var size = (int)MathF.Round(bounds.Width() * IconWidthRatio);
         if (size <= 0 || CreateIcon(packageName, size) is not { } bitmap)
         {
-            return;
+            return false;
         }
 
-        var image = new ImageView(_service);
-        image.SetImageBitmap(bitmap);
-        image.SetColorFilter(_grayscale);
-
-        var layout = new FrameLayout.LayoutParams(size, size)
+        if (!_views.TryGetValue(packageName, out var view))
         {
-            LeftMargin = bounds.Left + ((bounds.Width() - size) / 2),
-            TopMargin = IconTop(bounds, size),
-        };
-        root.AddView(image, layout);
+            view = new ImageView(_service);
+            view.SetColorFilter(_grayscale);
+            root.AddView(view, new FrameLayout.LayoutParams(size, size));
+            _views[packageName] = view;
+            view.SetImageBitmap(bitmap);
+        }
+        else if (view.LayoutParameters is { } layout && layout.Width != size)
+        {
+            layout.Width = size;
+            layout.Height = size;
+            view.LayoutParameters = layout;
+            view.SetImageBitmap(bitmap);
+        }
+
+        view.TranslationX = bounds.Left + ((bounds.Width() - size) / 2);
+        view.TranslationY = IconTop(bounds, size);
+        return true;
     }
 
     private int IconTop(AndroidRect bounds, int size)
@@ -256,6 +347,12 @@ internal sealed class LauncherIconOverlay : IDisposable
         {
             canvas.DrawColor(AndroidColor.White);
             DrawLayer(canvas, drawable, 0, size);
+        }
+
+        // Animacja wejścia na ekran główny daje wiele chwilowych rozmiarów.
+        if (_icons.Count >= MaxCachedIcons)
+        {
+            _icons.Clear();
         }
 
         _icons[(packageName, size)] = bitmap;
@@ -308,10 +405,14 @@ internal sealed class LauncherIconOverlay : IDisposable
             _root = null;
         }
 
+        _views.Clear();
         _shownIcons = string.Empty;
     }
 
-    /// <summary>Zdarzenia zawartości tylko przy launcherze: inne aplikacje nie budzą procesu i nie zużywają baterii.</summary>
+    /// <summary>
+    /// Zdarzenia zawartości i brak bufora tylko przy launcherze:
+    /// inne aplikacje nie budzą procesu i nie zużywają baterii.
+    /// </summary>
     private void SetLauncherEventsEnabled(bool enabled)
     {
         if (enabled == _launcherEventsEnabled || _service.ServiceInfo is not { } info)
@@ -320,8 +421,9 @@ internal sealed class LauncherIconOverlay : IDisposable
         }
 
         info.EventTypes = enabled
-            ? EventTypes.WindowStateChanged | EventTypes.WindowContentChanged | EventTypes.ViewScrolled
+            ? EventTypes.WindowStateChanged | EventTypes.WindowContentChanged
             : EventTypes.WindowStateChanged;
+        info.NotificationTimeout = enabled ? 0 : DefaultNotificationTimeoutMs;
         _service.SetServiceInfo(info);
         _launcherEventsEnabled = enabled;
     }
