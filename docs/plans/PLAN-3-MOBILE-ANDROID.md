@@ -69,7 +69,7 @@ src/FocusPoints.Mobile/              # net10.0-android
 ├─ FocusPoints.Mobile.csproj
 ├─ MauiProgram.cs
 ├─ App.xaml / App.xaml.cs
-├─ AppShell.xaml / AppShell.xaml.cs
+├─ AppShell.cs
 ├─ Views/
 │  ├─ TasksPage.cs
 │  ├─ CreateTaskModalPage.cs
@@ -106,15 +106,15 @@ src/FocusPoints.Mobile/              # net10.0-android
 - [x] **A.4** `SyncCoordinator` – hydratacja przy starcie, odświeżanie przy `OnResume` i timer 60 s
 
 ### Faza B – Natywny bloker Androida (`AccessibilityService`)
-- [ ] **B.1** `IPlatformBlockerService` i `AndroidPlatformBlockerService` (skanowanie aplikacji, biała lista systemowa, sprawdzanie uprawnień)
-- [ ] **B.2** `AppBlockerAccessibilityService` + `accessibility_service_config.xml` (wykrywanie pakietów, debounce, praca offline)
-- [ ] **B.3** Przechwytywanie zablokowanej aplikacji: `MainActivity` (`SingleTop`, `OnNewIntent`) + `LockOverlayCoordinator`
-- [ ] **B.4** Ekran blokady `LockOverlayPage` + `LockOverlayViewModel` (blokada przycisku Wstecz, zakup minut i automatyczny start odblokowanej aplikacji)
+- [x] **B.1** `IPlatformBlockerService` i `AndroidPlatformBlockerService` (skanowanie aplikacji, biała lista systemowa, sprawdzanie uprawnień)
+- [x] **B.2** `AppBlockerAccessibilityService` + `accessibility_service_config.xml` (wykrywanie pakietów, debounce, praca offline)
+- [x] **B.3** Przechwytywanie zablokowanej aplikacji: `MainActivity` (`SingleTop`, `OnNewIntent`) + `LockOverlayCoordinator`
+- [x] **B.4** Ekran blokady `LockOverlayPage` + `LockOverlayViewModel` (blokada przycisku Wstecz, zakup minut i automatyczny start odblokowanej aplikacji)
 
 ### Faza C – Warstwa MVVM i Widoki główne
-- [ ] **C.1** Nawigacja `AppShell` (4 zakładki + modal blokady), motyw ciemny i komponenty współdzielone
-- [ ] **C.2** Zakładka **Ustawienia** (`SettingsViewModel` + `SettingsPage`): logowanie LocalDev, status AccessibilityService, tryb rollover, strefa czasowa
-- [ ] **C.3** Zakładka **Zadania i Projekty – Lista** (`TasksViewModel` + `TasksPage`): saldo, dług punktowy, filtry, odhaczanie zadań i podzadań z paskiem postępu
+- [x] **C.1** Nawigacja `AppShell` (4 zakładki + modal blokady), motyw ciemny i komponenty współdzielone
+- [x] **C.2** Zakładka **Ustawienia** (`SettingsViewModel` + `SettingsPage`): logowanie LocalDev, status AccessibilityService, tryb rollover, strefa czasowa
+- [x] **C.3** Zakładka **Zadania i Projekty – Lista** (`TasksViewModel` + `TasksPage`): saldo, dług punktowy, filtry, odhaczanie zadań i podzadań z paskiem postępu
 - [ ] **C.4** Modal **Dodawanie Zadania/Projektu** (`CreateTaskViewModel` + `CreateTaskModalPage`): 3 tryby punktacji, „✨ Wyceń z AI”, podzadania i kary
 - [ ] **C.5** Zakładka **Sklep z Czasem** (`ShopViewModel` + `ShopPage`): pakiety 5/15/30 min, suwak własny, odliczanie na żywo
 - [ ] **C.6** Zakładka **Blokady** (`TargetsViewModel` + `TargetsPage`): wybór zainstalowanych aplikacji z telefonu, presety, przełączniki
@@ -416,16 +416,16 @@ Kompilacja kończy się wynikiem `0 ostrzeżeń, 0 błędów` i generuje plik `.
 ## Faza C – Warstwa MVVM i Widoki główne
 
 ### Krok C.1 – Nawigacja `AppShell` (4 zakładki + modal blokady), motyw ciemny i komponenty współdzielone
-**Pliki:** `AppShell.xaml`, `AppShell.xaml.cs`, `App.xaml.cs`, `Views/Components/UiTheme.cs`.
+**Pliki:** `AppShell.cs`, `App.xaml.cs`, `Views/Components/UiTheme.cs`.
 
 **Szczegóły implementacji:**
 - `UiTheme.cs`: spójna paleta kolorów ciemnego motywu (identyczna z rozszerzeniem Chrome: tło `#0F172A`, karty `#1E293B`, obramowania `#334155`, akcent `#4F46E5`, sukces `#059669`, dług/kara `#E11D48`) oraz fabryki powtarzalnych kontrolek (karty, odznaki punktów, baner błędu, nagłówek salda).
-- `AppShell.xaml`: `TabBar` z 4 zakładkami:
+- `AppShell.cs`: `TabBar` z 4 zakładkami:
   1. **Zadania** (`Route="tasks"`)
   2. **Sklep** (`Route="shop"`)
   3. **Blokady** (`Route="targets"`)
   4. **Ustawienia** (`Route="settings"`)
-- `AppShell.xaml.cs`: nasłuchuje `LockOverlayCoordinator.InterceptTriggered` oraz sprawdza `PendingIntercept` w `Loaded`, prezentując `LockOverlayPage` modalnie (z zabezpieczeniem przed podwójnym `PushModalAsync`).
+- `AppShell.cs`: nasłuchuje `LockOverlayCoordinator.InterceptTriggered` oraz sprawdza `PendingIntercept` w `Loaded`, prezentując `LockOverlayPage` modalnie (z zabezpieczeniem przed podwójnym `PushModalAsync`).
 - `App.xaml.cs`: w `OnStart` uruchamia `SyncCoordinator.InitializeOnStartupAsync()`, a w `OnResume` wywołuje `SyncCoordinator.OnAppResumedAsync()`.
 
 **Weryfikacja:** uruchomienie aplikacji na emulatorze – widoczne 4 zakładki i płynne przełączanie między nimi.
