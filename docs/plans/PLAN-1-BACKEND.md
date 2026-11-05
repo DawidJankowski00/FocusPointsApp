@@ -75,7 +75,7 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 - [x] **B.5** Repozytorium Cosmos DB + inicjalizacja bazy
 - [x] **B.6** `FocusWorkspaceService` (orkiestracja, rollover, współbieżność)
 - [x] **B.7** Endpointy: stan, historia, ustawienia
-- [ ] **B.8** Endpointy zadań i podzadań
+- [x] **B.8** Endpointy zadań i podzadań
 - [ ] **B.9** Endpointy blokad i zakupu odblokowań
 - [ ] **B.10** Wycena AI (`HeuristicLocal` + `OpenAiCompatible`)
 - [ ] **B.11** Realtime: `IRealtimeNotifier` + `POST /api/negotiate`

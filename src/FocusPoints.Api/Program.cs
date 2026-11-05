@@ -4,6 +4,8 @@ using FocusPoints.Api.Data;
 using FocusPoints.Api.Middleware;
 using FocusPoints.Api.Realtime;
 using FocusPoints.Api.Services;
+using FocusPoints.Api.Services.Ai;
+using FocusPoints.Shared.Services;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,5 +24,6 @@ builder.Services.AddSingleton<EntraIdTokenValidator>();
 builder.Services.AddSingleton<IUserContextProvider, UserContextProvider>();
 builder.Services.AddSingleton<IRealtimeNotifier, NoOpRealtimeNotifier>();
 builder.Services.AddSingleton<FocusWorkspaceService>();
+builder.Services.AddSingleton<ITaskPointsEstimator, HeuristicLocalTaskEstimator>();
 
 await builder.Build().RunAsync().ConfigureAwait(false);
