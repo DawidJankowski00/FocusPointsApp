@@ -2,6 +2,7 @@ using System.Reflection;
 using FocusPoints.Api.Configuration;
 using FocusPoints.Api.Data;
 using FocusPoints.Api.Http;
+using FocusPoints.Api.Realtime;
 using FocusPoints.Shared.Contracts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -13,6 +14,7 @@ namespace FocusPoints.Api.Functions;
 public sealed class HealthFunction(
     TimeProvider timeProvider,
     IUserDataRepository repository,
+    IRealtimeNotifier realtime,
     IOptions<AuthOptions> auth,
     IOptions<AiEstimatorOptions> ai)
 {
@@ -30,7 +32,7 @@ public sealed class HealthFunction(
             storage.Status,
             auth.Value.Mode,
             ai.Value.Provider,
-            false,
+            realtime.IsEnabled,
             timeProvider.GetUtcNow().UtcDateTime,
             version));
     }

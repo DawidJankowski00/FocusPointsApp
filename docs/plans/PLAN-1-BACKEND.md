@@ -78,7 +78,7 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 - [x] **B.8** Endpointy zadań i podzadań
 - [x] **B.9** Endpointy blokad i zakupu odblokowań
 - [x] **B.10** Wycena AI (`HeuristicLocal` + `OpenAiCompatible`)
-- [ ] **B.11** Realtime: `IRealtimeNotifier` + `POST /api/negotiate`
+- [x] **B.11** Realtime: `IRealtimeNotifier` + `POST /api/negotiate`
 - [ ] **B.12** Skrypt smoke E2E, plik `api.http` i dokumentacja uruchomienia
 
 ### Faza C – Chmura Azure (po lokalnych wersjach klientów)

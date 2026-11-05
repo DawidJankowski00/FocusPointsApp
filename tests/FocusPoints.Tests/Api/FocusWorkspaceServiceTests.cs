@@ -35,6 +35,9 @@ public sealed class FocusWorkspaceServiceTests : IDisposable
     {
         public int Count { get; private set; }
         public bool Fail { get; set; }
+        public bool IsEnabled => true;
+
+        public FocusPoints.Shared.Contracts.NegotiateResponse Negotiate(string userId) => new(true, "url", "token");
 
         public Task NotifyStateChangedAsync(string userId, CancellationToken ct)
         {
