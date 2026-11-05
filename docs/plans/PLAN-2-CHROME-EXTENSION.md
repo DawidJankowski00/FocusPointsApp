@@ -87,11 +87,11 @@ src/focus-points-extension/
 - [x] **A.5** Podgląd punktów i normalizacja domen
 
 ### Faza B – Silnik blokowania (`background`)
-- [ ] **B.1** Budowa reguł `declarativeNetRequest` (czyste funkcje)
-- [ ] **B.2** Synchronizacja reguł z przeglądarką
-- [ ] **B.3** Alarmy wygaśnięcia i okresowa synchronizacja
-- [ ] **B.4** Egzekwowanie blokady w otwartych kartach
-- [ ] **B.5** Cykl życia Service Workera i odporność
+- [x] **B.1** Budowa reguł `declarativeNetRequest` (czyste funkcje)
+- [x] **B.2** Synchronizacja reguł z przeglądarką
+- [x] **B.3** Alarmy wygaśnięcia i okresowa synchronizacja
+- [x] **B.4** Egzekwowanie blokady w otwartych kartach
+- [x] **B.5** Cykl życia Service Workera i odporność
 
 ### Faza C – Interfejs
 - [ ] **C.1** System UI: komponenty bazowe i układ
