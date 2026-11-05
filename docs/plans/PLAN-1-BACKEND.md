@@ -76,7 +76,7 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 - [x] **B.6** `FocusWorkspaceService` (orkiestracja, rollover, współbieżność)
 - [x] **B.7** Endpointy: stan, historia, ustawienia
 - [x] **B.8** Endpointy zadań i podzadań
-- [ ] **B.9** Endpointy blokad i zakupu odblokowań
+- [x] **B.9** Endpointy blokad i zakupu odblokowań
 - [ ] **B.10** Wycena AI (`HeuristicLocal` + `OpenAiCompatible`)
 - [ ] **B.11** Realtime: `IRealtimeNotifier` + `POST /api/negotiate`
 - [ ] **B.12** Skrypt smoke E2E, plik `api.http` i dokumentacja uruchomienia
