@@ -101,7 +101,7 @@ src/FocusPoints.Mobile/              # net10.0-android
 
 ### Faza A – Lokalny cache SQLite, stan w pamięci RAM i klient API
 - [x] **A.1** `InMemoryBlockState` – thread-safe migawka w RAM + `ServerClockOffset` + `BlockEvaluator`
-- [ ] **A.2** `LocalCacheDatabase` – trwały cache SQLite (sesja, `UserStateResponse`, ustawienia połączenia)
+- [x] **A.2** `LocalCacheDatabase` – trwały cache SQLite (sesja, `UserStateResponse`, ustawienia połączenia)
 - [ ] **A.3** `FocusMobileApiClient` – pełny klient HTTP zgodny z `docs/API-CONTRACT.md`
 - [ ] **A.4** `SyncCoordinator` – hydratacja przy starcie, odświeżanie przy `OnResume` i timer 60 s
 
