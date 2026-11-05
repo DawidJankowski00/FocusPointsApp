@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="app_name">FocusPoints</string>
-  <string name="accessibility_service_description">FocusPoints używa usługi ułatwień dostępu wyłącznie do wykrywania otwarcia aplikacji wybranych przez Ciebie do zablokowania (np. YouTube, gry). Aplikacja nie odczytuje zawartości ekranu ani wpisywanych haseł.</string>
+  <string name="accessibility_service_description">FocusPoints używa usługi ułatwień dostępu wyłącznie do wykrywania otwarcia aplikacji wybranych przez Ciebie do zablokowania (np. YouTube, gry). Na ekranie głównym odczytuje nazwy i położenie ikon, aby oznaczyć zablokowane aplikacje na szaro. Nie odczytuje zawartości innych aplikacji ani wpisywanych haseł.</string>
 </resources>

@@ -356,6 +356,7 @@ Kompilacja kończy się wynikiem `0 ostrzeżeń, 0 błędów` i generuje plik `.
        android:description="@string/accessibility_service_description"
        android:notificationTimeout="100" />
    ```
+   - Późniejsza zmiana: prototyp szarych ikon wymaga `canRetrieveWindowContent="true"`; treść okien czytamy wyłącznie z launchera (`LauncherIconOverlay`). Pierwotne założenie:
    - `canRetrieveWindowContent="false"` – minimalne uprawnienia (nie czytamy zawartości ekranu innych aplikacji, tylko nazwę pakietu aktywnego okna).
 2. **`AppBlockerAccessibilityService`:**
    - Atrybut `[Service(Name = "com.focuspoints.mobile.AppBlockerAccessibilityService", Permission = Manifest.Permission.BindAccessibilityService, Exported = true)]` + `[IntentFilter(["android.accessibilityservice.AccessibilityService"])]` + `[MetaData("android.accessibilityservice", Resource = "@xml/accessibility_service_config")]`.

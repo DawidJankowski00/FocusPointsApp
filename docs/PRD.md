@@ -26,6 +26,7 @@ Aplikacja pomaga ograniczyć czas spędzany w rozpraszających aplikacjach (X, Y
    - **Opcja 2: Weekend Half-Bank** – od poniedziałku do piątku o północy połowa niewykorzystanych dodatnich punktów (`Math.Floor(currentPoints * 0.5)`) jest odkładana do sejfu weekendowego (`weekendBankPoints`), a reszta się zeruje. W sobotę i niedzielę punkty z sejfu weekendowego są automatycznie dodawane do puli dostępnej do wydania. W niedzielę o północy dodatnie punkty zerują się na nowy tydzień.
 5. **Blokowanie i Synchronizacja:**
    - Tryb „Blokuj wszystkie aplikacje” (Android): zablokowana jest każda aplikacja z ikoną poza odznaczonymi przez użytkownika. Telefon, SMS, ustawienia, launcher, klawiatura i FocusPoints działają zawsze. Dostęp kupuje się wtedy dla wszystkich blokad naraz.
+   - Ikony zablokowanych aplikacji na ekranie głównym Androida są szare (prototyp: nakładka na launcher producenta, sprawdzona na Xiaomi). Ikony w miniaturze zamkniętego folderu zostają kolorowe.
    - Zablokowana aplikacja na Androidzie lub strona w Chrome wyświetla ekran blokady z aktualnym stanem punktów i przyciskiem szybkiego zakupu minut.
    - Zakup minut na telefonie odblokowuje równocześnie daną usługę w przeglądarce Chrome (np. YouTube).
 6. **Logowanie:**

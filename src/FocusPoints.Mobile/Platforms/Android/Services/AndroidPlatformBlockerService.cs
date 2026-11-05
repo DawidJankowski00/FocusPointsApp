@@ -43,6 +43,7 @@ public sealed class AndroidPlatformBlockerService : IPlatformBlockerService
 
     private volatile Dictionary<string, string> _appLabels = [];
     private long _appLabelsRefreshedAt;
+    private volatile Dictionary<string, string> _packagesByLabel = [];
     private readonly Dictionary<(string Package, string Class), bool> _activityWindows = [];
 
     private static Context Context => AndroidApplication.Context;
@@ -92,6 +93,14 @@ public sealed class AndroidPlatformBlockerService : IPlatformBlockerService
         return isActivity;
     }
 
+    public bool HasAppLabels => _packagesByLabel.Count > 0;
+
+    /// <summary>Nazwa z launchera na pakiet. Nazwy wspólne dla kilku aplikacji pomijamy, żeby nie oznaczyć złej ikony.</summary>
+    public string? GetPackageForLabel(string label) =>
+        _packagesByLabel.TryGetValue(label, out var packageName) ? packageName : null;
+
+    public static string? GetLauncherPackage() => CurrentLauncherPackage();
+
     public string GetAppLabel(string packageName) =>
         _appLabels.TryGetValue(packageName, out var label) ? label : packageName;
 
@@ -107,7 +116,15 @@ public sealed class AndroidPlatformBlockerService : IPlatformBlockerService
         if (Interlocked.CompareExchange(ref _appLabelsRefreshedAt, now, last) == last)
         {
             // Zapytanie do systemu poza wątkiem usługi: OnAccessibilityEvent nie może czekać na I/O.
-            _ = Task.Run(() => _appLabels = GetLaunchableApps().ToDictionary(app => app.PackageName, app => app.Label));
+            _ = Task.Run(() =>
+            {
+                var apps = GetLaunchableApps();
+                _appLabels = apps.ToDictionary(app => app.PackageName, app => app.Label);
+                _packagesByLabel = apps
+                    .GroupBy(app => app.Label)
+                    .Where(group => group.Count() == 1)
+                    .ToDictionary(group => group.Key, group => group.First().PackageName);
+            });
         }
     }
 

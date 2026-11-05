@@ -30,6 +30,7 @@ public sealed class AppBlockerAccessibilityService : AccessibilityService
     private readonly AndroidPlatformBlockerService _platform = new();
     private int _hydrationStarted;
     private (string Package, string? Class)? _windowBeforeHydration;
+    private LauncherIconOverlay? _iconOverlay;
 
     protected override void OnServiceConnected()
     {
@@ -37,10 +38,24 @@ public sealed class AppBlockerAccessibilityService : AccessibilityService
         StartAsForeground();
         _platform.RefreshAppLabelsIfStale();
         StartHydrationIfNeeded();
+        _iconOverlay = new LauncherIconOverlay(this, _platform);
+        _iconOverlay.Start();
+    }
+
+    public override bool OnUnbind(Intent? intent)
+    {
+        _iconOverlay?.Dispose();
+        _iconOverlay = null;
+        return base.OnUnbind(intent);
     }
 
     public override void OnAccessibilityEvent(AccessibilityEvent? e)
     {
+        if (e is not null)
+        {
+            _iconOverlay?.OnAccessibilityEvent(e);
+        }
+
         if (e?.EventType != EventTypes.WindowStateChanged || e.PackageName?.ToString() is not { } packageName)
         {
             return;

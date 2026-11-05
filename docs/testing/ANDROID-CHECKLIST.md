@@ -25,6 +25,12 @@ Na fizycznym telefonie usługę ułatwień dostępu włączasz ręcznie: Ustawie
 - [ ] Zakup na ekranie blokady odblokowuje na ten czas wszystkie aplikacje.
 - [ ] Budzik: sprawdź, czy dzwoniący alarm nie jest zasłaniany, jeśli aplikacja zegara nie jest odznaczona.
 
+## Szare ikony (prototyp)
+
+- [ ] Na ekranie głównym, w doku i w otwartym folderze zablokowane aplikacje są szare, a wyjątki kolorowe.
+- [ ] Stuknięcie szarej ikony otwiera aplikację i ekran blokady; po przesunięciu strony szare ikony wracają na właściwe miejsca.
+- [ ] Po zakupie czasu ikony wracają do koloru po powrocie na ekran główny.
+
 ## Odporność
 
 - [ ] Wyłączona usługa: baner na Zadaniach, Sklepie i Blokadach; kliknięcie otwiera ustawienia; po włączeniu baner znika.
@@ -46,6 +52,7 @@ Na fizycznym telefonie usługę ułatwień dostępu włączasz ręcznie: Ustawie
 
 ## Znane ograniczenia
 
+- **Szare ikony to nakładka:** pozycje są zmierzone na launcherze Xiaomi, inny launcher lub układ siatki może je przesunąć. Podczas przesuwania strony szare ikony znikają na chwilę, miniatury w zamkniętych folderach zostają kolorowe, a aplikacje o tej samej nazwie są pomijane. Po wygaśnięciu czasu na otwartym ekranie głównym ikona szarzeje dopiero przy następnym zdarzeniu launchera.
 - **Xiaomi (`GreezeManager`, tryb `LM FZ`) zamraża procesy w tle w chwili otwierania innej aplikacji**, także te z usługą na pierwszym planie, a `isFrozen` Androida tego nie pokazuje. Zdarzenia docierają wtedy dopiero po wyjściu z zablokowanej aplikacji. Pomaga wyłączenie optymalizacji baterii, o które prosi baner. Publikacja w Google Play wymaga uzasadnienia tej zgody i usługi `specialUse`. Stan sprawdzisz przez `adb shell dumpsys greezer`.
 - **Xiaomi/HyperOS:** przesunięcie karty w ostatnich aplikacjach zabija proces (`SwipeUpClean`), przycisk czyszczenia także (`OneKeyClean`), a usługa zostaje na liście włączonych, lecz niepodpięta. Aplikacja pokazuje wtedy baner; usługę trzeba wyłączyć i włączyć ręcznie.
 - **`am force-stop` usuwa aplikację z listy włączonych usług dostępności.** Na fizycznym telefonie usługę trzeba potem włączyć ręcznie, dlatego skrypt testowy tego nie robi.
