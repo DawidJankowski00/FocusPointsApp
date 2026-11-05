@@ -22,7 +22,6 @@ public sealed class LocalCacheDatabaseTests : IDisposable
     public void Dispose()
     {
         _cache.Dispose();
-        SQLiteAsyncConnection.ResetPool();
         File.Delete(_path);
     }
 
@@ -86,8 +85,10 @@ public sealed class LocalCacheDatabaseTests : IDisposable
     public async Task CorruptEntry_IsRemoved_WithoutThrowing()
     {
         await _cache.SaveStateAsync(InMemoryBlockStateTests.State(Now.UtcDateTime), TimeSpan.Zero);
-        var raw = new SQLiteAsyncConnection(_path);
-        await raw.ExecuteAsync("UPDATE CacheEntry SET JsonValue = '{ uszkodzone' WHERE Key = 'user_state'");
+        using (var raw = new SQLiteConnection(_path))
+        {
+            raw.Execute("UPDATE CacheEntry SET JsonValue = '{ uszkodzone' WHERE Key = 'user_state'");
+        }
 
         await _cache.EnsureHydratedAsync();
 

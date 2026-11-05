@@ -44,7 +44,11 @@ public sealed class LocalCacheDatabase(string databasePath, InMemoryBlockState b
         public DateTime UpdatedAtUtc { get; set; }
     }
 
-    public void Dispose() => _gate.Dispose();
+    public void Dispose()
+    {
+        _connection?.CloseAsync().GetAwaiter().GetResult();
+        _gate.Dispose();
+    }
 
     public Task<MobileAuthSession?> GetSessionAsync() => ReadAsync(SessionKey, MobileJsonContext.Default.MobileAuthSession);
 
