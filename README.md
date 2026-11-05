@@ -5,7 +5,7 @@ System produktywności łączący menedżer zadań z twardym blokerem rozpraszac
 Wykonuj zaplanowane zadania, zdobywaj punkty i wymieniaj je w **Sklepie z Czasem** na minuty dostępu do zablokowanych aplikacji i stron (np. YouTube, X).
 
 > [!NOTE]
-> **Status:** backend (`FocusPoints.Shared`, `FocusPoints.Api`) działa lokalnie. Rozszerzenie Chrome i aplikacja Android powstaną zgodnie z [`docs/ROADMAP.md`](./docs/ROADMAP.md).
+> **Status:** backend i rozszerzenie Chrome działają lokalnie. Aplikacja Android i wdrożenie w chmurze powstaną zgodnie z [`docs/ROADMAP.md`](./docs/ROADMAP.md).
 
 ## ✨ Główne założenia
 * **Przelicznik czasu:** `2 punkty = 1 minuta` odblokowania.
@@ -37,7 +37,7 @@ Projekt działa w 100% lokalnie bez konta w chmurze Azure podczas programowania,
    - Opcjonalnie: przy `Storage:Provider=Cosmos` uruchom lokalny **Azure Cosmos DB Emulator** (`https://localhost:8081`).
    - Uruchom `cd src/FocusPoints.Api && func start`.
 2. **Chrome Extension:**
-   - `cd src/focus-points-extension && npm install && npm run dev`
+   - `cd src/focus-points-extension && npm install && npm run dev` (szczegóły: [`src/focus-points-extension/README.md`](./src/focus-points-extension/README.md))
 3. **Mobile (.NET MAUI):**
    - `dotnet build src/FocusPoints.Mobile -t:Run -f net10.0-android`
 

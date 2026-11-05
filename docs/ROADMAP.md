@@ -56,15 +56,15 @@ flowchart TD
 ---
 
 ### 🟨 PLAN 2: Rozszerzenie Google Chrome ([`docs/plans/PLAN-2-CHROME-EXTENSION.md`](./plans/PLAN-2-CHROME-EXTENSION.md))
-- [ ] **P2-0: Szkielet WXT + Manifest V3 (`0.1` – `0.3`)**
+- [x] **P2-0: Szkielet WXT + Manifest V3 (`0.1` – `0.3`)**
   - Inicjalizacja WXT + React 18 + TypeScript (`strict`), TailwindCSS, ESLint, Vitest (`fakeBrowser`), konfiguracja uprawnień Manifest V3 i stałego klucza `manifest.key`.
-- [ ] **P2-A: Warstwa danych i komunikacji (`A.1` – `A.5`)**
+- [x] **P2-A: Warstwa danych i komunikacji (`A.1` – `A.5`)**
   - Typy 1:1 z `docs/API-CONTRACT.md`, klient HTTP z obsługą błędów, sesja `LocalDev`, magazyn stanu z `clockOffsetMs`, podgląd punktów i normalizacja domen.
-- [ ] **P2-B: Silnik blokowania w Service Workerze (`B.1` – `B.5`)**
+- [x] **P2-B: Silnik blokowania w Service Workerze (`B.1` – `B.5`)**
   - Czyste funkcje budowy reguł `declarativeNetRequest`, synchronizacja reguł z `chrome.storage.local`, alarmy wygaśnięcia `chrome.alarms`, przekierowanie otwartych kart i odznaka salda na ikonie rozszerzenia.
-- [ ] **P2-C: Interfejs użytkownika – Popup i Panel (`C.1` – `C.7`)**
+- [x] **P2-C: Interfejs użytkownika – Popup i Panel (`C.1` – `C.7`)**
   - Szybki Popup (saldo, zadania na dziś, szybki zakup minut) oraz pełny Panel w karcie (`dashboard.html`: lista zadań/projektów, formularz tworzenia zadania z 3 trybami i AI, sklep, blokowane strony z presetami, ustawienia i historia).
-- [ ] **P2-D: Strona blokady `blocked.html` i testy E2E Playwright (`D.1` – `D.3`)**
+- [x] **P2-D: Strona blokady `blocked.html` i testy E2E Playwright (`D.1` – `D.3`)**
   - Strona blokady z natychmiastowym wykupieniem dostępu i przekierowaniem na odblokowaną domenę oraz automatyczne testy E2E w przeglądarce Chromium.
 - [ ] **P2-E: Chmura i publikacja (`E.1` – `E.3`)**
   - Synchronizacja realtime przez SignalR (offscreen document), logowanie Entra External ID (PKCE) oraz paczka produkcyjna do Chrome Web Store.

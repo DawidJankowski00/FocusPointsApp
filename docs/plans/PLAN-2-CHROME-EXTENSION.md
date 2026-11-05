@@ -105,12 +105,12 @@ src/focus-points-extension/
 ### Faza D – Strona blokady i testy E2E
 - [x] **D.1** Strona `blocked.html`
 - [x] **D.2** Testy E2E (Playwright)
-- [ ] **D.3** Ręczna lista kontrolna i dokumentacja
+- [x] **D.3** Ręczna lista kontrolna i dokumentacja
 
 ### Faza E – Chmura i publikacja
-- [ ] **E.1** Synchronizacja czasu rzeczywistego (SignalR)
-- [ ] **E.2** Logowanie Microsoft Entra External ID
-- [ ] **E.3** Build produkcyjny i pakiet do Chrome Web Store
+- [ ] **E.1** Synchronizacja czasu rzeczywistego (SignalR) *(czeka na Plan 1, C.3 w chmurze)*
+- [ ] **E.2** Logowanie Microsoft Entra External ID *(czeka na Plan 1, C.2)*
+- [ ] **E.3** Build produkcyjny i pakiet do Chrome Web Store *(czeka na E.1 i E.2)*
 
 ---
 
@@ -181,7 +181,7 @@ npm install
 - `request<T>(method, path, body?)`: `fetch` z nagłówkami `Content-Type: application/json` i `Authorization: Bearer <token>`, timeout 10 s (`AbortController`).
 - Błędy jako klasa `ApiClientError { kind: 'network' | 'timeout' | 'http'; status?; errorCode?; message }`:
   - brak sieci / odrzucone połączenie → `network` („Brak połączenia z serwerem FocusPoints”),
-  - `401` → wyczyszczenie sesji + zdarzenie `auth:expired`,
+  - `401` → wyczyszczenie sesji (strony obserwują klucz `fp:session`),
   - pozostałe kody → `errorCode` i `message` z `ApiError`.
 - Mapa polskich komunikatów dla kodów (`INSUFFICIENT_POINTS` → „Za mało punktów. Wykonaj zadanie, aby zdobyć więcej.”, `POINT_DEBT_ACTIVE` → „Masz dług punktowy – najpierw odpracuj go zadaniami.” itd.).
 - `endpoints.ts`: funkcje dla każdego endpointu (`getState`, `getHistory`, `updateSettings`, `createTask`, `updateTask`, `deleteTask`, `completeTask`, `completeSubtask`, `estimateTask`, `createTarget`, `updateTarget`, `deleteTarget`, `purchaseUnlock`, `devLogin`, `getHealth`, `negotiate`).
@@ -387,9 +387,9 @@ npm install
 
 ### Krok D.2 – Testy E2E (Playwright)
 **Pliki:** `playwright.config.ts`, `tests/e2e/fixtures.ts`, `tests/e2e/*.spec.ts`.
-- Fixture uruchamia Chromium przez `chromium.launchPersistentContext` z `--disable-extensions-except=<.output/chrome-mv3>` i `--load-extension=...` (tryb `headless: false` lub `--headless=new`), odczytuje ID rozszerzenia z Service Workera.
+- Fixture uruchamia Chromium przez `chromium.launchPersistentContext` z `--disable-extensions-except=<.output/chrome-mv3>` i `--load-extension=...`, odczytuje ID rozszerzenia z Service Workera. `E2E_CHANNEL=chrome` używa zainstalowanego Chrome na tymczasowym profilu i ładuje rozszerzenie przez CDP (markowy Chrome ignoruje `--load-extension`).
 - Wymaga uruchomionego API (`func start` z `Storage:Provider=InMemory`); `globalSetup` sprawdza `GET /health` i kończy test czytelnym błędem, jeśli API nie działa.
-- Strona docelowa blokady: lokalny serwer testowy (`http://blocked.localtest.me:4321`, `localtest.me` rozwiązuje się na 127.0.0.1) – testy nie zależą od Internetu.
+- Strona docelowa blokady: lokalny serwer testowy (`http://blocked.localtest.me:4321`, `--host-resolver-rules` kieruje `localtest.me` na 127.0.0.1) – testy nie zależą od Internetu.
 - Scenariusze:
   1. Logowanie w popupie → saldo 0.
   2. Dodanie celu → wejście na domenę → strona blokady.
@@ -398,7 +398,7 @@ npm install
   5. Dług punktowy (API nie ma endpointu testowego, więc ujemne saldo wstrzykujemy do `fp:state` w `chrome.storage.local` z kontekstu SW) → przyciski zakupu nieaktywne.
   6. Wylogowanie → brak blokad.
 
-**Weryfikacja:** `npm run build && npm run e2e` → wszystkie scenariusze zielone.
+**Weryfikacja:** `npm run build:local && npm run e2e` → wszystkie scenariusze zielone.
 **Commit:** `test(ext): add playwright end-to-end tests`
 
 ### Krok D.3 – Ręczna lista kontrolna i dokumentacja
