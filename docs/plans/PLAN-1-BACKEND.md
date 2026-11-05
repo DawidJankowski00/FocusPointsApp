@@ -61,7 +61,7 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 - [x] **A.2** Modele dokumentów i serializacja JSON
 - [x] **A.3** Kontrakty API, kody błędów i `docs/API-CONTRACT.md`
 - [x] **A.4** `PointsCalculator` i fabryka zadań z walidacją
-- [ ] **A.5** Obsługa stref czasowych i daty lokalnej
+- [x] **A.5** Obsługa stref czasowych i daty lokalnej
 - [ ] **A.6** Ukończenie zadań i podzadań (z premią projektową)
 - [ ] **A.7** Rozliczenie dnia: `DailyReset`, `WeekendHalfBank`, kary i Dług Punktowy
 - [ ] **A.8** Zakup odblokowania i `BlockEvaluator`

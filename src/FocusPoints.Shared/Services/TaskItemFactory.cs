@@ -111,7 +111,6 @@ public static class TaskItemFactory
                 }
 
                 task.PointsReward = request.PointsReward.Value;
-                task.EstimatedMinutes = request.EstimatedMinutes;
                 break;
 
             case PointsAllocationMode.TimeBased:
