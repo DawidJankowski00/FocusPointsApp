@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Security;
+using Azure.Identity;
 using FocusPoints.Api.Configuration;
 using FocusPoints.Shared;
 using Microsoft.Azure.Cosmos;
@@ -121,10 +122,16 @@ public sealed partial class CosmosInitializer(
             });
         }
 
+        // W chmurze bez klucza: Managed Identity + Cosmos:AccountEndpoint.
+        if (options.Value.AccountEndpoint is { } endpoint)
+        {
+            return new CosmosClient(endpoint.ToString(), new DefaultAzureCredential(), clientOptions);
+        }
+
         var connectionString = options.Value.ConnectionString;
         if (string.IsNullOrWhiteSpace(connectionString))
         {
-            throw new ArgumentException("Brak Cosmos:ConnectionString.");
+            throw new ArgumentException("Brak Cosmos:ConnectionString lub Cosmos:AccountEndpoint.");
         }
 
         return new CosmosClient(connectionString, clientOptions);

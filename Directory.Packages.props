@@ -1,5 +1,6 @@
 <Project>
   <ItemGroup>
+    <PackageVersion Include="Azure.Identity" Version="1.21.0" />
     <PackageVersion Include="coverlet.collector" Version="10.1.0" />
     <PackageVersion Include="Microsoft.Azure.Cosmos" Version="3.63.3" />
     <PackageVersion Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" />

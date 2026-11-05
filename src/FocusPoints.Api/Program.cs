@@ -22,7 +22,16 @@ builder.Services.AddFocusStorage(builder.Configuration);
 builder.Services.AddSingleton<LocalDevTokenService>();
 builder.Services.AddSingleton<EntraIdTokenValidator>();
 builder.Services.AddSingleton<IUserContextProvider, UserContextProvider>();
-builder.Services.AddSingleton<IRealtimeNotifier, NoOpRealtimeNotifier>();
+if (string.IsNullOrWhiteSpace(builder.Configuration["SignalR:ConnectionString"]))
+{
+    builder.Services.AddSingleton<IRealtimeNotifier, NoOpRealtimeNotifier>();
+}
+else
+{
+    builder.Services.AddHttpClient(AzureSignalRRealtimeNotifier.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(5));
+    builder.Services.AddSingleton<IRealtimeNotifier, AzureSignalRRealtimeNotifier>();
+}
+
 builder.Services.AddSingleton<FocusWorkspaceService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient(OpenAiCompatibleTaskEstimator.HttpClientName);

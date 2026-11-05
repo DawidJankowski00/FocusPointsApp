@@ -84,7 +84,7 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 ### Faza C – Chmura Azure (po lokalnych wersjach klientów)
 - [ ] **C.1** Infrastruktura jako kod (Bicep) i zasoby Azure
 - [ ] **C.2** Microsoft Entra External ID
-- [ ] **C.3** Azure SignalR Service (Serverless)
+- [x] **C.3** Azure SignalR Service (Serverless)
 - [ ] **C.4** CI/CD w GitHub Actions
 - [ ] **C.5** Wdrożenie produkcyjne i smoke test w chmurze
 
