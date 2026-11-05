@@ -82,8 +82,8 @@ src/focus-points-extension/
 ### Faza A – Warstwa danych (`lib/`)
 - [x] **A.1** Konfiguracja środowisk i typy kontraktu API
 - [x] **A.2** Klient HTTP z obsługą błędów
-- [ ] **A.3** Sesja i logowanie LocalDev
-- [ ] **A.4** Magazyn stanu, zegar serwera i synchronizacja
+- [x] **A.3** Sesja i logowanie LocalDev
+- [x] **A.4** Magazyn stanu, zegar serwera i synchronizacja
 - [ ] **A.5** Podgląd punktów i normalizacja domen
 
 ### Faza B – Silnik blokowania (`background`)
