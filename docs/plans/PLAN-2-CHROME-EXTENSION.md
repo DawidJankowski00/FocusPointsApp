@@ -84,7 +84,7 @@ src/focus-points-extension/
 - [x] **A.2** Klient HTTP z obsługą błędów
 - [x] **A.3** Sesja i logowanie LocalDev
 - [x] **A.4** Magazyn stanu, zegar serwera i synchronizacja
-- [ ] **A.5** Podgląd punktów i normalizacja domen
+- [x] **A.5** Podgląd punktów i normalizacja domen
 
 ### Faza B – Silnik blokowania (`background`)
 - [ ] **B.1** Budowa reguł `declarativeNetRequest` (czyste funkcje)
