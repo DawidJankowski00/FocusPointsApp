@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\FocusPoints.Api\FocusPoints.Api.csproj" />
+    <ProjectReference Include="..\..\src\FocusPoints.Mobile.Core\FocusPoints.Mobile.Core.csproj" />
     <ProjectReference Include="..\..\src\FocusPoints.Shared\FocusPoints.Shared.csproj" />
   </ItemGroup>
 

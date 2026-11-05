@@ -4,6 +4,7 @@
     "projects": [
       "src/FocusPoints.Shared/FocusPoints.Shared.csproj",
       "src/FocusPoints.Api/FocusPoints.Api.csproj",
+      "src/FocusPoints.Mobile.Core/FocusPoints.Mobile.Core.csproj",
       "tests/FocusPoints.Tests/FocusPoints.Tests.csproj"
     ]
   }

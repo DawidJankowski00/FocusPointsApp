@@ -35,7 +35,7 @@
 | Target Framework | `net10.0-android` | `SupportedOSPlatformVersion = 26.0` (Android 8.0+), `TargetSdkVersion = 35` |
 | `Microsoft.Maui.Controls` | wersja z workloadu .NET 10 MAUI | |
 | `CommunityToolkit.Mvvm` | `8.4.0` | `[ObservableProperty]` na polach prywatnych `_field`, `[RelayCommand]` |
-| `sqlite-net-pcl` + `SQLitePCLRaw.bundle_green` | `1.9.172` + `2.1.11` | lokalna baza SQLite offline (`Batteries_V2.Init()`) |
+| `sqlite-net-pcl` | `1.11.285` | lokalna baza SQLite offline; sam dostarcza `SQLite 3.53` (`SQLitePCLRaw.bundle_green` 2.1.11 ma lukę CVE-2025-6965) |
 | `Microsoft.Extensions.Http` | zgodna z .NET 10 | `IHttpClientFactory` dla klienta API |
 | `Microsoft.AspNetCore.SignalR.Client` | `10.0.14` | synchronizacja realtime (Faza F) |
 | `Microsoft.Identity.Client` (MSAL) | najnowsza stabilna `4.x` | logowanie Microsoft Entra External ID (Faza F) |
@@ -95,8 +95,8 @@ src/FocusPoints.Mobile/              # net10.0-android
 ## 3. Tabela statusu kroków
 
 ### Faza 0 – Środowisko Android i szkielet projektu MAUI
-- [ ] **0.1** Weryfikacja Android SDK, `adb`, emulatora AVD i tunelu portów
-- [ ] **0.2** Utworzenie projektu `FocusPoints.Mobile` (`net10.0-android`) i podpięcie do `FocusPoints.sln`
+- [x] **0.1** Weryfikacja Android SDK, `adb`, emulatora AVD i tunelu portów
+- [x] **0.2** Utworzenie projektu `FocusPoints.Mobile` (`net10.0-android`) i podpięcie do `FocusPoints.sln`
 - [ ] **0.3** Konfiguracja `AndroidManifest.xml`, uprawnień oraz zasobów bazowych
 
 ### Faza A – Lokalny cache SQLite, stan w pamięci RAM i klient API
@@ -172,7 +172,7 @@ dotnet workload list                                               # oczekiwane:
   - Referencje do pakietów: `Microsoft.Maui.Controls`, `Microsoft.Extensions.Logging.Debug`.
   - Referencja projektu: `..\FocusPoints.Mobile.Core\FocusPoints.Mobile.Core.csproj`.
 - `src/FocusPoints.Mobile.Core/FocusPoints.Mobile.Core.csproj` (`dotnet new classlib`, `net10.0` z `Directory.Build.props`):
-  - Referencje do pakietów: `Microsoft.Extensions.Http`, `CommunityToolkit.Mvvm`, `sqlite-net-pcl`, `SQLitePCLRaw.bundle_green`.
+  - Referencje do pakietów: `Microsoft.Extensions.Http`, `CommunityToolkit.Mvvm`, `sqlite-net-pcl`.
   - Referencja projektu: `..\FocusPoints.Shared\FocusPoints.Shared.csproj`. **Bez** `UseMaui` i bez typów `Microsoft.Maui.*`.
 - W `FocusPoints.Tests` dodaj referencję do `FocusPoints.Mobile.Core`.
 - Usunięcie nieużywanych szablonowych katalogów platform `iOS`, `MacCatalyst`, `Windows`, `Tizen` (utrzymujemy wyłącznie `Platforms/Android`).
@@ -245,7 +245,6 @@ Kompilacja kończy się wynikiem `0 ostrzeżeń, 0 błędów` i generuje plik `.
 **Plik:** `Services/LocalCacheDatabase.cs`.
 
 **Szczegóły implementacji:**
-- Inicjalizacja `SQLitePCL.Batteries_V2.Init()` w `MauiProgram.cs`.
 - Plik bazy: ścieżka przekazywana w konstruktorze (`MauiProgram` podaje `Path.Combine(FileSystem.AppDataDirectory, "focuspoints_cache.db3")`, bo `FileSystem` to typ MAUI niedostępny w `Mobile.Core`), z flagami `ReadWrite | Create | SharedCache`.
 - Tabela `CacheEntryEntity(string Key [PrimaryKey], string JsonValue, DateTime UpdatedAtUtc)` przechowująca serializowane przez `FocusJson.Options` obiekty:
   - `auth_session` → `MobileAuthSession(string Token, string UserId, string Email, DateTime ExpiresAtUtc, string AuthMode)`
