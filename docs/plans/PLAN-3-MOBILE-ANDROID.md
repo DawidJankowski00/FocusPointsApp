@@ -11,7 +11,7 @@
 | Problem z poprzedniej implementacji | Skutek | Reguła obowiązująca w tym planie |
 | :--- | :--- | :--- |
 | Deklaracje `[ObservableProperty] public partial` z inicjalizatorami w `CommunityToolkit.Mvvm` | 74 błędy kompilacji (`CS9248` / `CS8050`) dopiero na samym końcu budowy wszystkich widoków | Używamy klasycznych pól prywatnych `[ObservableProperty] private T _field = ...;` (100% kompatybilnych z generatorem i inicjalizatorami) oraz kompilujemy projekt po **każdym** kroku. |
-| Cała logika ViewModeli w projekcie `net10.0-android` bez testów jednostkowych | Brak możliwości szybkiego przetestowania ViewModeli bez emulatora Androida | ViewModele i serwisy biznesowe oddzielone od typów UI (`Microsoft.Maui.Controls`) przez cienkie interfejsy (`IMainThreadDispatcher`, `IPlatformBlockerService`, `INavigationService`), dzięki czemu są testowane w `FocusPoints.Tests` w < 1 s. |
+| Cała logika ViewModeli w projekcie `net10.0-android` bez testów jednostkowych | Brak możliwości szybkiego przetestowania ViewModeli bez emulatora Androida | ViewModele i serwisy biznesowe trafiają do biblioteki `FocusPoints.Mobile.Core` (`net10.0`, bez typów MAUI) i korzystają z cienkich interfejsów (`IMainThreadDispatcher`, `IPlatformBlockerService`, `INavigationService`), dzięki czemu są testowane w `FocusPoints.Tests` w < 1 s. |
 | `AccessibilityService` wywołujący operacje I/O w `OnAccessibilityEvent` | Ryzyko ANR (Application Not Responding) lub opóźnień przy przełączaniu aplikacji | `OnAccessibilityEvent` czyta **wyłącznie** strukturę w pamięci RAM (`InMemoryBlockState`) z czasem wykonania `< 1 ms`. Hydratacja z SQLite odbywa się asynchronicznie w `OnServiceConnected`. |
 | Pętla przekierowań lub zablokowanie klawiatury / launchera systemowego | Zablokowanie możliwości korzystania z telefonu | Twarda biała lista pakietów systemowych (`SystemUi`, aktualny launcher, domyślna klawiatura IME, instalator pakietów, własny pakiet `com.focuspoints.mobile`) + debounce `800 ms`. |
 | Możliwość cofnięcia ekranu blokady przyciskiem Wstecz (Back) | Obejście blokady bez zakupu minut | `OnBackButtonPressed()` na ekranie blokady nigdy nie wraca do zablokowanej aplikacji – przenosi użytkownika do listy Zadań lub na ekran główny Androida (`PerformGlobalAction(GlobalAction.Home)`). |
@@ -41,13 +41,13 @@
 | `Microsoft.Identity.Client` (MSAL) | najnowsza stabilna `4.x` | logowanie Microsoft Entra External ID (Faza F) |
 | Android SDK & ADB | `C:\Program Files (x86)\Android\android-sdk` | `adb`, `emulator`, `platform-tools` |
 
-**Docelowa struktura projektu `src/FocusPoints.Mobile/`:**
+**Docelowa struktura projektów mobilnych:**
+
+> Ścieżki `Services/*` i `ViewModels/*` w krokach tego planu odnoszą się do `src/FocusPoints.Mobile.Core`, a `Views/*`, `Platforms/*` i pliki aplikacji do `src/FocusPoints.Mobile`.
+
 ```
-src/FocusPoints.Mobile/
-├─ FocusPoints.Mobile.csproj
-├─ MauiProgram.cs
-├─ App.xaml / App.xaml.cs
-├─ AppShell.xaml / AppShell.xaml.cs
+src/FocusPoints.Mobile.Core/         # net10.0, bez typów MAUI – testowane w FocusPoints.Tests
+├─ FocusPoints.Mobile.Core.csproj
 ├─ Services/
 │  ├─ InMemoryBlockState.cs          # thread-safe snapshot RAM (<1 ms dla AccessibilityService)
 │  ├─ LocalCacheDatabase.cs          # SQLite: sesja, stan, kolejka informacji o synchronizacji
@@ -56,14 +56,20 @@ src/FocusPoints.Mobile/
 │  ├─ IPlatformBlockerService.cs     # interfejs sprawdzania uprawnień, listy aplikacji i uruchamiania pakietów
 │  ├─ IMainThreadDispatcher.cs       # abstrakcja MainThread dla testowalności ViewModeli
 │  └─ LockOverlayCoordinator.cs      # przekazywanie przechwyconego pakietu do UI
-├─ ViewModels/
-│  ├─ TasksViewModel.cs
-│  ├─ CreateTaskViewModel.cs
-│  ├─ ShopViewModel.cs
-│  ├─ TargetsViewModel.cs
-│  ├─ SettingsViewModel.cs
-│  ├─ HistoryViewModel.cs
-│  └─ LockOverlayViewModel.cs
+└─ ViewModels/
+   ├─ TasksViewModel.cs
+   ├─ CreateTaskViewModel.cs
+   ├─ ShopViewModel.cs
+   ├─ TargetsViewModel.cs
+   ├─ SettingsViewModel.cs
+   ├─ HistoryViewModel.cs
+   └─ LockOverlayViewModel.cs
+
+src/FocusPoints.Mobile/              # net10.0-android
+├─ FocusPoints.Mobile.csproj
+├─ MauiProgram.cs
+├─ App.xaml / App.xaml.cs
+├─ AppShell.xaml / AppShell.xaml.cs
 ├─ Views/
 │  ├─ TasksPage.cs
 │  ├─ CreateTaskModalPage.cs
@@ -159,18 +165,23 @@ dotnet workload list                                               # oczekiwane:
 
 **Pliki do utworzenia / modyfikacji:**
 - `src/FocusPoints.Mobile/FocusPoints.Mobile.csproj`:
-  - `<TargetFrameworks>net10.0-android</TargetFrameworks>`
+  - `<TargetFramework>net10.0-android</TargetFramework>` – **liczba pojedyncza**. `Directory.Build.props` ustawia `TargetFramework=net10.0`, które ma pierwszeństwo przed `<TargetFrameworks>`, więc wersja w liczbie mnogiej bez `-f` budowałaby projekt jako `net10.0` (np. w `dotnet test FocusPoints.sln`).
   - `<OutputType>Exe</OutputType>`, `<UseMaui>true</UseMaui>`, `<SingleProject>true</SingleProject>`
   - `<ApplicationId>com.focuspoints.mobile</ApplicationId>`
   - `<SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>`
-  - Referencje do pakietów: `Microsoft.Maui.Controls`, `Microsoft.Extensions.Logging.Debug`, `Microsoft.Extensions.Http`, `CommunityToolkit.Mvvm`, `sqlite-net-pcl`, `SQLitePCLRaw.bundle_green`.
-  - Referencja projektu: `..\FocusPoints.Shared\FocusPoints.Shared.csproj`.
+  - Referencje do pakietów: `Microsoft.Maui.Controls`, `Microsoft.Extensions.Logging.Debug`.
+  - Referencja projektu: `..\FocusPoints.Mobile.Core\FocusPoints.Mobile.Core.csproj`.
+- `src/FocusPoints.Mobile.Core/FocusPoints.Mobile.Core.csproj` (`dotnet new classlib`, `net10.0` z `Directory.Build.props`):
+  - Referencje do pakietów: `Microsoft.Extensions.Http`, `CommunityToolkit.Mvvm`, `sqlite-net-pcl`, `SQLitePCLRaw.bundle_green`.
+  - Referencja projektu: `..\FocusPoints.Shared\FocusPoints.Shared.csproj`. **Bez** `UseMaui` i bez typów `Microsoft.Maui.*`.
+- W `FocusPoints.Tests` dodaj referencję do `FocusPoints.Mobile.Core`.
 - Usunięcie nieużywanych szablonowych katalogów platform `iOS`, `MacCatalyst`, `Windows`, `Tizen` (utrzymujemy wyłącznie `Platforms/Android`).
-- Dodanie projektu do `FocusPoints.sln` (Uwaga: `FocusPoints.Backend.slnf` z Planu 1 **nie** zawiera `FocusPoints.Mobile`, aby szybkie testy backendu nie kompilowały zasobów Androida; pełne `FocusPoints.sln` buduje wszystko).
+- Dodanie obu projektów do `FocusPoints.sln` oraz `FocusPoints.Mobile.Core` do `FocusPoints.Backend.slnf`, bo referencjonują go testy (Uwaga: filtr **nie** zawiera `FocusPoints.Mobile`, aby szybkie testy backendu nie kompilowały zasobów Androida; pełne `FocusPoints.sln` buduje wszystko).
 
 **Weryfikacja:**
 ```powershell
 dotnet build src/FocusPoints.Mobile/FocusPoints.Mobile.csproj -f net10.0-android -warnaserror
+dotnet test FocusPoints.Backend.slnf   # działa bez workloadu MAUI
 ```
 Kompilacja kończy się wynikiem `0 ostrzeżeń, 0 błędów` i generuje plik `.apk` w `bin/Debug/net10.0-android/`.
 **Commit:** `feat(mobile): initialize net10.0-android maui project`
@@ -210,17 +221,20 @@ Kompilacja kończy się wynikiem `0 ostrzeżeń, 0 błędów` i generuje plik `.
   - `UserStateResponse? LatestState`
   - `TimeSpan ServerClockOffset` (`state.ServerUtcNow - DateTime.UtcNow` obliczone w momencie odebrania odpowiedzi z serwera)
   - `DateTime EstimatedServerUtcNow => DateTime.UtcNow + ServerClockOffset`
-- Metoda `UpdateFromState(UserStateResponse? state)`:
+- Metoda `UpdateFromState(UserStateResponse? state)` – **tylko dla świeżej odpowiedzi serwera**:
   - Atomowo podmienia migawkę, przelicza `ServerClockOffset` i wywołuje zdarzenie `StateChanged`.
+- Metoda `RestoreFromCache(UserStateResponse state, TimeSpan serverClockOffset)` – hydratacja z SQLite:
+  - Używa **zapisanego** offsetu. Przeliczenie go ze starego `ServerUtcNow` cofnęłoby szacowany zegar o wiek cache, przez co wygasłe odblokowania znów wyglądałyby na aktywne (obejście blokady restartem telefonu).
 - Metoda `TryMatchBlockedPackage(string packageName, out BlockedTarget? blockedTarget)`:
   - Działa w oparciu o `BlockEvaluator` z `FocusPoints.Shared` oraz `EstimatedServerUtcNow`.
   - Czas wykonania: **< 1 ms**, zero alokacji I/O, zero blokujących locków – bezpieczna do wywołania w `AppBlockerAccessibilityService.OnAccessibilityEvent`.
-- Metoda `RecordIntercept(string packageName)` + sprawdzenie debounce (`800 ms`), aby nie uruchamiać `Intent` ekranu blokady wielokrotnie podczas jednej animacji otwierania okna.
+- Metoda `ShouldIntercept(string packageName)` – sprawdza i zapisuje czas przechwycenia (debounce `800 ms`), aby nie uruchamiać `Intent` ekranu blokady wielokrotnie podczas jednej animacji otwierania okna.
 
 **Testy (`InMemoryBlockStateTests` w `FocusPoints.Tests`):**
 - Pakiet zablokowany bez sesji → `TryMatchBlockedPackage == true`.
 - Pakiet z aktywną sesją celową lub globalną (`global`) → `false`.
 - Przestawienie zegara lokalnego o +2 godziny do przodu nie oszukuje blokady dzięki `ServerClockOffset`.
+- `RestoreFromCache` ze stanem sprzed 5 godzin i zapisanym offsetem: sesja wygasła od 4 godzin pozostaje wygasła → `TryMatchBlockedPackage == true`.
 - Debounce `800 ms` blokuje duplikaty dla tego samego pakietu, ale przepuszcza inny pakiet natychmiast.
 
 **Commit:** `feat(mobile): add thread-safe InMemoryBlockState with server clock offset`
@@ -232,16 +246,16 @@ Kompilacja kończy się wynikiem `0 ostrzeżeń, 0 błędów` i generuje plik `.
 
 **Szczegóły implementacji:**
 - Inicjalizacja `SQLitePCL.Batteries_V2.Init()` w `MauiProgram.cs`.
-- Plik bazy: `Path.Combine(FileSystem.AppDataDirectory, "focuspoints_cache.db3")` z flagami `ReadWrite | Create | SharedCache`.
+- Plik bazy: ścieżka przekazywana w konstruktorze (`MauiProgram` podaje `Path.Combine(FileSystem.AppDataDirectory, "focuspoints_cache.db3")`, bo `FileSystem` to typ MAUI niedostępny w `Mobile.Core`), z flagami `ReadWrite | Create | SharedCache`.
 - Tabela `CacheEntryEntity(string Key [PrimaryKey], string JsonValue, DateTime UpdatedAtUtc)` przechowująca serializowane przez `FocusJson.Options` obiekty:
   - `auth_session` → `MobileAuthSession(string Token, string UserId, string Email, DateTime ExpiresAtUtc, string AuthMode)`
-  - `user_state` → `UserStateResponse`
+  - `user_state` → `CachedUserState(UserStateResponse State, TimeSpan ServerClockOffset)`
   - `api_settings` → `MobileApiSettings(string ApiBaseUrl)` (domyślnie `http://10.0.2.2:7071/api` w `DEBUG`, adres produkcyjny w `Release`).
 - Metoda `EnsureHydratedAsync()`:
-  - Przy starcie aplikacji lub przebudzeniu `AccessibilityService` odczytuje `user_state` z SQLite i zasila `InMemoryBlockState.Current.UpdateFromState(cachedState)`.
+  - Przy starcie aplikacji lub przebudzeniu `AccessibilityService` odczytuje `user_state` z SQLite i zasila `InMemoryBlockState.Current.RestoreFromCache(cached.State, cached.ServerClockOffset)`.
   - Uszkodzony JSON w bazie jest bezpiecznie ignorowany (usuwany wpis) bez rzucania wyjątku na starcie.
 
-**Weryfikacja:** kompilacja bez ostrzeżeń + test zapisu/odczytu serializacji `MobileAuthSession` i `UserStateResponse`.
+**Weryfikacja:** kompilacja bez ostrzeżeń + test zapisu/odczytu serializacji `MobileAuthSession` i `CachedUserState`.
 **Commit:** `feat(mobile): add sqlite local cache database for offline state and session`
 
 ---
@@ -469,7 +483,7 @@ Kompilacja kończy się wynikiem `0 ostrzeżeń, 0 błędów` i generuje plik `.
      - `Ręcznie`: pole liczbowe `1..200 pkt`.
      - `Według czasu`: suwak `5..240 min` (lub pole do `480 min`) z przelicznikiem na żywo: `30 min pracy → 20 pkt (10 min w sklepie)`.
      - `✨ Wyceń z AI`: przełącznik „Rozbij projekt na podzadania (3–6 kroków)” + przycisk **„✨ Wyceń z AI”** (`POST /api/tasks/estimate`). Wyświetla kartę wyniku AI (trudność, szacowany czas, punkty, uzasadnienie `Justification`) i wypełnia edytowalną checklistę podzadań.
-  3. **Edytowalna lista podzadań (opcjonalna):** możliwość ręcznego dodania/usunięcia podzadań oraz podgląd sumy punktów i premii końcowej (`+25%` z `PointsCalculator.CalculateCompletionBonus`).
+  3. **Edytowalna lista podzadań (opcjonalna):** możliwość ręcznego dodania/usunięcia podzadań (`1..120` pkt lub `5..182` min) oraz podgląd sumy punktów i premii końcowej (`+25%` z `PointsCalculator.CalculateCompletionBonus`).
   4. **Cykliczność i Termin:** przełącznik `🔁 Zadanie codzienne (nawyki)` lub wybór daty `DueDateLocal` (`DatePicker`) dla zadań jednorazowych.
   5. **System kar:** przełącznik `💀 Kara za niewykonanie na czas` z podglądem domyślnej kary (`-50%` punktów nagrody) i możliwością ręcznej korekty (`1..200 pkt`).
 
@@ -576,7 +590,7 @@ Kompilacja kończy się wynikiem `0 ostrzeżeń, 0 błędów` i generuje plik `.
 
 ### Krok E.1 – Testy jednostkowe ViewModeli i `InMemoryBlockState` w `FocusPoints.Tests`
 **Pliki w `tests/FocusPoints.Tests/Mobile/`:**
-- Wydzielenie lub linkowanie klas logiki mobilnej (`InMemoryBlockState`, ViewModele) tak, aby były objęte automatycznymi testami xUnit w `FocusPoints.Tests`:
+- Testy xUnit w `FocusPoints.Tests` korzystają z referencji do `FocusPoints.Mobile.Core`:
   1. `InMemoryBlockStateTests` – blokowanie pakietu, sesja celowa, sesja globalna, wygaśnięcie wg `ServerClockOffset`, debounce.
   2. `TasksViewModelTests` – ładowanie zadań, ukończenie zadania, ukończenie ostatniego podzadania z premią, wskaźnik długu punktowego.
   3. `CreateTaskViewModelTests` – 3 tryby alokacji, wycena AI, walidacja limitów.

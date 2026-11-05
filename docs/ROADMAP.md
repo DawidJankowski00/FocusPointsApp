@@ -11,7 +11,7 @@ Projekt **FocusPoints** został podzielony na **3 osobne, bardzo szczegółowe p
 2. **[Plan 2 – Rozszerzenie Google Chrome (`docs/plans/PLAN-2-CHROME-EXTENSION.md`)](./plans/PLAN-2-CHROME-EXTENSION.md)**
    - **Zakres:** `src/focus-points-extension` (WXT + Manifest V3 + React + TypeScript + TailwindCSS), silnik blokowania `declarativeNetRequest` + `chrome.alarms`, Popup, pełny Panel (`dashboard.html`), strona blokady `blocked.html` oraz testy jednostkowe (Vitest) i E2E (Playwright).
 3. **[Plan 3 – Aplikacja Mobilna Android (`docs/plans/PLAN-3-MOBILE-ANDROID.md`)](./plans/PLAN-3-MOBILE-ANDROID.md)**
-   - **Zakres:** `src/FocusPoints.Mobile` (`.NET MAUI` `net10.0-android`), lokalny cache `SQLite`, migawka `InMemoryBlockState` (< 1 ms), natywny `AppBlockerAccessibilityService`, ekran przechwytujący `LockOverlayPage`, widoki MVVM oraz automatyczne testy `adb`.
+   - **Zakres:** `src/FocusPoints.Mobile` (`.NET MAUI` `net10.0-android`), `src/FocusPoints.Mobile.Core` (`net10.0`), lokalny cache `SQLite`, migawka `InMemoryBlockState` (< 1 ms), natywny `AppBlockerAccessibilityService`, ekran przechwytujący `LockOverlayPage`, widoki MVVM oraz automatyczne testy `adb`.
 
 ---
 
@@ -32,7 +32,7 @@ flowchart TD
 > [!IMPORTANT]
 > **Zasada żelaznej kolejności:**
 > 1. Zawsze zaczynamy od **Planu 1 (Faza 0 → Faza A → Faza B)**. Dopóki skrypt `scripts/smoke-api.ps1` z kroku `B.12` nie przechodzi w 100% na żywym procesie `func start`, nie rozpoczynamy kodowania klientów.
-> 2. Po ukończeniu **Planu 1 – Fazy B**, **Plan 2 (Chrome)** oraz **Plan 3 (Android)** korzystają z zamrożonego kontraktu [`docs/API-CONTRACT.md`](./API-CONTRACT.md) i mogą być realizowane kolejno lub równolegle.
+> 2. Po ukończeniu **Planu 1 – Fazy B**, **Plan 2 (Chrome)** oraz **Plan 3 (Android)** korzystają z zamrożonego kontraktu [`docs/API-CONTRACT.md`](./API-CONTRACT.md) (plik powstaje w kroku `A.3` Planu 1) i mogą być realizowane kolejno lub równolegle.
 > 3. Wdrożenie chmurowe (**Plan 1 – Faza C**, **Plan 2 – Faza E**, **Plan 3 – Faza F**) realizujemy po pełnym przetestowaniu całego ekosystemu lokalnie.
 
 ---
@@ -73,7 +73,7 @@ flowchart TD
 
 ### 🟩 PLAN 3: Aplikacja Mobilna Android ([`docs/plans/PLAN-3-MOBILE-ANDROID.md`](./plans/PLAN-3-MOBILE-ANDROID.md))
 - [ ] **P3-0: Środowisko Android i szkielet `.NET MAUI` (`0.1` – `0.3`)**
-  - Weryfikacja Android SDK / `adb` / AVD, projekt `FocusPoints.Mobile` (`net10.0-android`), uprawnienia w `AndroidManifest.xml` i konfiguracja sieci dev (`10.0.2.2`).
+  - Weryfikacja Android SDK / `adb` / AVD, projekty `FocusPoints.Mobile` (`net10.0-android`) i `FocusPoints.Mobile.Core` (`net10.0`, ViewModele i serwisy), uprawnienia w `AndroidManifest.xml` i konfiguracja sieci dev (`10.0.2.2`).
 - [ ] **P3-A: Cache SQLite, migawka RAM i klient API (`A.1` – `A.4`)**
   - `InMemoryBlockState` (< 1 ms, `ServerClockOffset`, debounce), `LocalCacheDatabase` (SQLite), `FocusMobileApiClient` oraz `SyncCoordinator`.
 - [ ] **P3-B: Natywny bloker `AccessibilityService` i Ekran Blokady (`B.1` – `B.4`)**

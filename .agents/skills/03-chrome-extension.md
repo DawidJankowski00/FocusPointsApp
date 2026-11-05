@@ -6,7 +6,7 @@ Używaj podczas pracy w katalogu `src/focus-points-extension`.
 ## Zasady Manifest V3
 1. **Brak stałego procesu w tle:** Service Worker (`entrypoints/background.ts`) usypia się po bezczynności. NIE UŻYWAJ `setInterval` ani `setTimeout` do odliczania czasu odblokowania!
 2. **Odliczanie czasu odblokowania:**
-   - Po zakupie odblokowania zapisz `expiresAtUtc` w `chrome.storage.local`, zdejmij regułę blokującą dla domeny i ustaw alarm: `chrome.alarms.create("lock_" + targetId, { when: expiresAtTimestampMs })`.
-   - W `chrome.alarms.onAlarm` przywróć regułę blokującą i przeładuj otwarte karty z tą domeną.
+   - Stan z serwera trafia do `chrome.storage.local` (`fp:state`), a background przebudowuje reguły w reakcji na `storage.onChanged` i ustawia alarm dla każdej aktywnej sesji: `chrome.alarms.create("fp:expire:" + sessionId, { when: expiresAtMs - clockOffsetMs })`.
+   - W `chrome.alarms.onAlarm` przywróć regułę blokującą i przekieruj otwarte karty z tą domeną na stronę blokady.
 3. **Blokowanie domen:**
-   - Używaj `chrome.declarativeNetRequest.updateDynamicRules` z akcją `type: "redirect"` na stronę rozszerzenia `/blocked.html?domain=<domena>`.
+   - Używaj `chrome.declarativeNetRequest.updateDynamicRules` z akcją `type: "redirect"` na stronę rozszerzenia `/blocked.html?target=<targetId>`.

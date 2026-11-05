@@ -5,7 +5,7 @@ Kod działa w 100% lokalnie (bez konta Azure) podczas developmentu, ale przełą
 
 ## Reguły
 1. **Auto-Provisioning Cosmos DB:**
-   - Jeśli `CosmosDb:AutoCreateDatabase == true`, przy starcie API wywołaj `CreateDatabaseIfNotExistsAsync("FocusPointsDb")` oraz `CreateContainerIfNotExistsAsync("UsersData", "/userId")`.
+   - Jeśli `Cosmos:AutoCreateDatabase == true`, przy starcie API wywołaj `CreateDatabaseIfNotExistsAsync("FocusPointsDb")` oraz `CreateContainerIfNotExistsAsync("UsersData", "/userId")`.
    - Dla `AZURE_FUNCTIONS_ENVIRONMENT == "Development"` skonfiguruj `CosmosClientOptions` z `ConnectionMode.Gateway` i akceptacją lokalnego certyfikatu SSL emulatora (`https://localhost:8081`).
 2. **Dual-Mode Auth (`Auth:Mode`):**
    - `LocalDev`: Akceptuje lokalny token JWT z endpointu `POST /api/dev/login` (symulującego logowanie Google/Microsoft/Email) lub nagłówek `X-Dev-UserId`.

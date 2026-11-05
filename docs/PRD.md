@@ -11,6 +11,7 @@ Aplikacja pomaga ograniczyć czas spędzany w rozpraszających aplikacjach (X, Y
      - `TimeBased`: Wycena na podstawie szacowanego czasu pracy (`5 <= estimatedMinutes <= 480`) ze stałym przelicznikiem `WorkToRewardRatio = 0.66` (np. 30 min pracy = 20 pkt = 10 min odblokowania).
      - `AiEstimated`: Automatyczna wycena przez AI (`POST /api/tasks/estimate`) na podstawie tytułu i opisu – zwraca punkty parzyste (`2..120`), szacowany czas, poziom trudności (`Trivial`, `Easy`, `Medium`, `Hard`, `Epic`), krótkie uzasadnienie (`aiJustification`) oraz opcjonalnie rozbija projekt na 3–6 podzadań.
    - **Projekty i Podzadania (`SubTaskItem`):**
+     - Pojedyncze podzadanie jest warte `1..120` pkt lub trwa `5..182` min (182 min = 120 pkt). Dłuższą pracę dzielimy na kilka podzadań.
      - Odhaczenie pojedynczego podzadania natychmiast zasila konto jego punktami (`pointsReward`).
      - Odhaczenie **ostatniego** nieukończonego podzadania automatycznie kończy cały projekt i przyznaje premię `completionBonusPoints` (domyślnie `25%` sumy punktów podzadań zaokrąglone w górę do liczby parzystej).
 2. **System Kar i Długu Punktowego (Penalties & Point Debt):**

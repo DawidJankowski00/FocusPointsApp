@@ -1,7 +1,7 @@
 # Skill: AI Task Points Estimator & Engineering Rigor
 
 ## 1. Architektura Wyceny Zadań przez AI (`ITaskPointsEstimator`)
-W projekcie `FocusPoints.Shared` zdefiniuj kontrakt `TaskEstimationRequest(string Title, string? Description = null, bool SplitIntoSubtasks = false)` oraz `TaskEstimationResult(int SuggestedPoints, int EstimatedMinutes, TaskDifficulty Difficulty, string Justification, IReadOnlyList<SuggestedSubTask>? SuggestedSubtasks = null)`.
+W projekcie `FocusPoints.Shared` zdefiniuj kontrakt `TaskEstimationRequest(string Title, string? Description = null, bool SplitIntoSubtasks = false)` oraz `TaskEstimationResult(int SuggestedPoints, int EstimatedMinutes, TaskDifficulty Difficulty, string Justification, List<SuggestedSubTask>? SuggestedSubtasks, string Provider)`.
 
 W `FocusPoints.Api` zaimplementuj strategię wyboru silnika AI sterowaną przez `local.settings.json` (`AiEstimator:Provider`):
 1. **`Provider == "HeuristicLocal"` (Domyślny na emulatorze / Fallback):**

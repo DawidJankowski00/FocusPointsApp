@@ -8,14 +8,14 @@ Za wykonywanie zadań i podzadań użytkownik zdobywa punkty (wyceniane ręcznie
 - **Współdzielona logika (.NET):** `src/FocusPoints.Shared` (.NET 10 / .NET 9 / .NET 8 zależnie od zainstalowanego SDK) – modele DTO, kontrakty API, `PointsCalculator`, `PointsLedgerService`, kontrakty `ITaskPointsEstimator`.
 - **Backend (Serverless):** `src/FocusPoints.Api` – Azure Functions (Isolated Worker), baza danych **Azure Cosmos DB for NoSQL (Free Tier / Local Emulator)**, synchronizacja czasu rzeczywistego **Azure SignalR Service**, wycena zadań AI (`HeuristicLocal` + `OpenAiCompatible`).
 - **Autoryzacja:** **Microsoft Entra External ID** (Google, Microsoft, Email+Hasło) + tryb `LocalDev` do pracy na emulatorze bez konta Azure.
-- **Mobile:** `src/FocusPoints.Mobile` – **.NET MAUI** (priorytet: Android). Architektura MVVM (`CommunityToolkit.Mvvm`), lokalny cache `sqlite-net-pcl`, natywny `AccessibilityService` do blokowania aplikacji.
+- **Mobile:** `src/FocusPoints.Mobile` – **.NET MAUI** (priorytet: Android), natywny `AccessibilityService` do blokowania aplikacji. `src/FocusPoints.Mobile.Core` (`net10.0`, bez typów MAUI) – architektura MVVM (`CommunityToolkit.Mvvm`), serwisy, lokalny cache `sqlite-net-pcl`.
 - **Chrome Extension:** `src/focus-points-extension` – **WXT Framework** (Manifest V3), **TypeScript**, **React**, **TailwindCSS**. Blokowanie przez `chrome.declarativeNetRequest` oraz `chrome.alarms`.
 
 ## 3. Kluczowe Reguły Biznesowe (Zawsze przestrzegaj!)
 1. **Przelicznik sklepu:** `2 punkty = 1 minuta` odblokowania (`PointsPerMinute = 2`).
 2. **3 tryby alokacji punktów za zadania (`PointsAllocationMode`):**
    - `Manual`: Ręczna liczba punktów (`1 <= pointsReward <= 200`).
-   - `TimeBased`: Na podstawie szacowanych minut (`5..480 min`) ze współczynnikiem `WorkToRewardRatio = 0.66` (`Math.Max(2, (int)Math.Round(estimatedMinutes * 0.66))`).
+   - `TimeBased`: Na podstawie szacowanych minut (`5..480 min`) ze współczynnikiem `WorkToRewardRatio = 0.66` (`Math.Max(2, (int)Math.Round(estimatedMinutes * 0.66, MidpointRounding.AwayFromZero))`).
    - `AiEstimated`: Wycena przez `ITaskPointsEstimator` (`2..120` pkt w skali parzystej + `aiJustification` + `difficultyLevel` + opcjonalne rozbicie na 3–6 podzadań).
 3. **Projekty, Podzadania i Premia Końcowa:**
    - Zadanie może posiadać checklistę `subtasks`. Odhaczenie każdego podzadania dodaje jego `pointsReward`, a odhaczenie ostatniego podzadania automatycznie kończy projekt i przyznaje `completionBonusPoints` (domyślnie `25%` sumy podzadań w górę do liczby parzystej).
@@ -29,6 +29,7 @@ Za wykonywanie zadań i podzadań użytkownik zdobywa punkty (wyceniane ręcznie
 
 ## 4. Komendy Budowania i Weryfikacji
 - Budowanie całego rozwiązania .NET: `dotnet build FocusPoints.sln`
+- Budowanie samego backendu (bez workloadu MAUI): `dotnet build FocusPoints.Backend.slnf`
 - Testy jednostkowe .NET: `dotnet test`
 - Uruchomienie lokalne Azure Functions: `cd src/FocusPoints.Api && func start`
 - Rozszerzenie Chrome (tryb dev): `cd src/focus-points-extension && npm run dev`

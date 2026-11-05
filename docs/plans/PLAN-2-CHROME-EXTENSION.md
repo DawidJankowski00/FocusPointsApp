@@ -240,7 +240,7 @@ npm install
     }
     ```
   - `requestDomains` obejmuje automatycznie subdomeny.
-  - Przekazanie oryginalnego adresu: strona blokady odczytuje go z `document.referrer` lub z ostatniego wpisu w `fp:lastBlockedUrl` zapisywanego przez `webNavigation`? – **nie dodajemy** dodatkowego uprawnienia; strona blokady pokazuje domenę celu i po odblokowaniu przekierowuje na `https://<pierwsza-domena>/` (prosto i niezawodnie).
+  - Oryginalnego adresu **nie przekazujemy** (wymagałoby to dodatkowego uprawnienia `webNavigation`): strona blokady pokazuje domenę celu i po odblokowaniu przekierowuje na `https://<pierwsza-domena>/` (prosto i niezawodnie).
 - `diffRules(current, desired)` → `{ removeRuleIds, addRules }` (minimalna liczba zmian).
 
 **Testy:** brak sesji → reguła istnieje; sesja celu aktywna → brak reguły; sesja `global` → brak reguł; wygasła sesja → reguła wraca; wyłączony cel → brak reguły; cel tylko z pakietem Android (bez domen) → pomijany; stabilność ID między wywołaniami; `diffRules` dla dodania, usunięcia i bez zmian.
@@ -336,7 +336,7 @@ npm install
    - **Ręcznie:** pole liczbowe `1..200`.
    - **Według czasu:** suwak `5..480` min (krok 5) + podgląd „30 min → 20 pkt → 10 min odblokowania”.
    - **✨ Wyceń z AI:** przycisk wywołuje `POST /tasks/estimate`; wynik: punkty, minuty, trudność, uzasadnienie, dostawca (np. „HeuristicLocal”). Przełącznik „Rozbij na podzadania” – zaproponowane podzadania trafiają do edytowalnej listy (można zmienić tytuły, usunąć, dodać).
-4. Podzadania (opcjonalne – zamieniają zadanie w projekt): lista z tytułem i punktami **lub** minutami, przyciski dodaj/usuń/przesuń; podgląd sumy i premii (`completionBonus`).
+4. Podzadania (opcjonalne – zamieniają zadanie w projekt): lista z tytułem i punktami (`1..120`) **lub** minutami (`5..182`), przyciski dodaj/usuń/przesuń; podgląd sumy i premii (`completionBonus`).
 5. Kara: przełącznik „Kara za niewykonanie 💀”, domyślna wartość z `defaultPenalty` (edytowalna `1..200`); dla zadania jednorazowego bez terminu – ostrzeżenie „Kara wymaga terminu”.
 6. Walidacja po stronie klienta (te same limity co serwer) + wyświetlanie błędów serwera przy polach.
 7. „Utwórz” → `POST /tasks` → `applyActionResponse` → reset formularza + toast.
@@ -395,7 +395,7 @@ npm install
   2. Dodanie celu → wejście na domenę → strona blokady.
   3. Utworzenie i ukończenie zadania w Panelu → saldo rośnie.
   4. Zakup 1 min na stronie blokady → dostęp → po wygaśnięciu (z przyspieszeniem: alarm wywołany ręcznie przez `chrome.alarms` w kontekście SW) ponowna blokada otwartej karty.
-  5. Dług punktowy (przygotowany przez API testowe) → przyciski zakupu nieaktywne.
+  5. Dług punktowy (API nie ma endpointu testowego, więc ujemne saldo wstrzykujemy do `fp:state` w `chrome.storage.local` z kontekstu SW) → przyciski zakupu nieaktywne.
   6. Wylogowanie → brak blokad.
 
 **Weryfikacja:** `npm run build && npm run e2e` → wszystkie scenariusze zielone.

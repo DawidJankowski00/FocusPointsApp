@@ -4,8 +4,13 @@ System produktywności łączący menedżer zadań z twardym blokerem rozpraszac
 
 Wykonuj zaplanowane zadania, zdobywaj punkty i wymieniaj je w **Sklepie z Czasem** na minuty dostępu do zablokowanych aplikacji i stron (np. YouTube, X).
 
+> [!NOTE]
+> **Status:** etap planowania – repozytorium zawiera na razie tylko dokumentację. Katalogi i komendy opisane poniżej powstaną zgodnie z [`docs/ROADMAP.md`](./docs/ROADMAP.md).
+
 ## ✨ Główne założenia
 * **Przelicznik czasu:** `2 punkty = 1 minuta` odblokowania.
+* **Trzy tryby wyceny zadań:** ręcznie, według czasu pracy lub przez AI. Projekty z podzadaniami dają premię za ukończenie.
+* **Kary i Dług Punktowy:** niewykonane zadanie z włączoną karą może obniżyć saldo aż do `-100` pkt.
 * **Dwa tryby wygasania punktów:**
   * **Daily Reset (Domyślny):** Niewykorzystane punkty zerują się o północy.
   * **Weekend Half-Bank:** Od poniedziałku do piątku o północy punkty dzienne zerują się, ale **50%** niewykorzystanych punktów trafia do banku weekendowego do wykorzystania w sobotę i niedzielę.
@@ -18,7 +23,8 @@ Wykonuj zaplanowane zadania, zdobywaj punkty i wymieniaj je w **Sklepie z Czasem
 | :--- | :--- | :--- |
 | **Shared Logic** | `src/FocusPoints.Shared` | .NET Class Library (Wspólne DTO, modele i reguły punktów) |
 | **Backend API** | `src/FocusPoints.Api` | Azure Functions (Isolated), Azure Cosmos DB (Free Tier), SignalR |
-| **Mobile App** | `src/FocusPoints.Mobile` | .NET MAUI (Android `AccessibilityService`, MVVM, SQLite cache) |
+| **Mobile App** | `src/FocusPoints.Mobile` | .NET MAUI (Android `AccessibilityService`, widoki) |
+| **Mobile Core** | `src/FocusPoints.Mobile.Core` | .NET Class Library (ViewModele MVVM, serwisy, SQLite cache – bez typów MAUI) |
 | **Chrome Extension** | `src/focus-points-extension` | TypeScript, WXT Framework (Manifest V3), React, TailwindCSS |
 | **Unit Tests** | `tests/FocusPoints.Tests` | xUnit |
 
@@ -27,8 +33,8 @@ Wykonuj zaplanowane zadania, zdobywaj punkty i wymieniaj je w **Sklepie z Czasem
 Projekt działa w 100% lokalnie bez konta w chmurze Azure podczas programowania, z gotowością do wdrożenia na darmowy plan Azure poprzez zmianę zmiennych środowiskowych.
 
 1. **Backend API:**
-   - Uruchom lokalny **Azure Cosmos DB Emulator** (`https://localhost:8081`).
-   - Skopiuj `src/FocusPoints.Api/local.settings.json.example` do `src/FocusPoints.Api/local.settings.json`.
+   - Skopiuj `src/FocusPoints.Api/local.settings.json.example` do `src/FocusPoints.Api/local.settings.json` (domyślnie `Storage:Provider=InMemory`, bez emulatora).
+   - Opcjonalnie: przy `Storage:Provider=Cosmos` uruchom lokalny **Azure Cosmos DB Emulator** (`https://localhost:8081`).
    - Uruchom `cd src/FocusPoints.Api && func start`.
 2. **Chrome Extension:**
    - `cd src/focus-points-extension && npm install && npm run dev`

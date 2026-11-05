@@ -92,10 +92,28 @@ W Cosmos DB dokument `task` przechowuje zagnieżdżoną listę `subtasks` (cały
 }
 ```
 
+5. **Wpis Historii Punktów (`docType: "ledgerEntry"`)**
+```json
+{
+  "id": "ledger_{guid}",
+  "userId": "{userId}",
+  "docType": "ledgerEntry",
+  "type": "UnlockPurchased",
+  "pointsDelta": -30,
+  "balanceAfter": 10,
+  "weekendBankAfter": 15,
+  "description": "Zakup odblokowania: YouTube (15 min)",
+  "relatedId": "unlock_{guid}",
+  "createdAtUtc": "2026-11-04T18:00:00Z",
+  "localDate": "2026-11-04",
+  "ttl": 2592000
+}
+```
+
 ## 2. Alokacja Punktów (`PointsCalculator` & `ITaskPointsEstimator`)
 1. **`Manual`:** Ręczna liczba punktów z twardą walidacją `1 <= pointsReward <= 200`.
 2. **`TimeBased`:** Czas pracy `5 <= estimatedMinutes <= 480`. Punkty wyliczane ze wzoru:
-   `Math.Max(2, (int)Math.Round(estimatedMinutes * FocusConstants.WorkToRewardRatio))`, gdzie `WorkToRewardRatio = 0.66` (np. `30 min` pracy = `20 pkt` = `10 min` odblokowania).
+   `Math.Max(2, (int)Math.Round(estimatedMinutes * FocusConstants.WorkToRewardRatio, MidpointRounding.AwayFromZero))`, gdzie `WorkToRewardRatio = 0.66` (np. `30 min` pracy = `20 pkt` = `10 min` odblokowania).
 3. **`AiEstimated`:** Serwis `ITaskPointsEstimator` (`POST /api/tasks/estimate`) ocenia `title` i `description`, zwraca parzystą liczbę punktów (`2..120`), `estimatedMinutes`, `difficultyLevel` (`Trivial`, `Easy`, `Medium`, `Hard`, `Epic`), `aiJustification` oraz przy `splitIntoSubtasks: true` rozbija projekt na 3–6 logicznych podzadań.
 4. **Premia Projektowa (`completionBonusPoints`):** Domyślnie `25%` sumy punktów podzadań zaokrąglone w górę do liczby parzystej; przyznawana automatycznie po ukończeniu ostatniego podzadania.
 
@@ -124,3 +142,4 @@ Reset punktów oraz naliczanie kar działają leniwie (Lazy Evaluation) przy ż�
      4. **Reset zadań cyklicznych na `startingDay`:**
         - Dla zadań z `isRecurringDaily == true` ustaw `isCompletedToday = false` (oraz zresetuj ich ewentualne podzadania).
    - Zapisz `lastDailyResetDate = obecnaDataLokalna`.
+   - Gdy rozliczenie obejmuje więcej niż 7 dni, salda liczone są dzień po dniu bez zmian, ale historia dostaje maks. jeden wpis zbiorczy `ledgerEntry` na typ (limit 100 operacji `TransactionalBatch`).

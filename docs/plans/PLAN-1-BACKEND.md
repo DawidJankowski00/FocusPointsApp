@@ -144,13 +144,13 @@ Uwaga: obraz `vnext-preview` domyślnie używa HTTP – wtedy connection string 
 **Pliki do utworzenia:**
 - `global.json` – `{ "sdk": { "version": "10.0.401", "rollForward": "latestFeature" } }`
 - `Directory.Build.props`:
-  - `<TargetFramework>net10.0</TargetFramework>` (nadpisywane w projektach MAUI),
+  - `<TargetFramework>net10.0</TargetFramework>` (projekt MAUI nadpisuje je własnym `<TargetFramework>net10.0-android</TargetFramework>` – patrz Plan 3, krok 0.2),
   - `<Nullable>enable</Nullable>`, `<ImplicitUsings>enable</ImplicitUsings>`, `<LangVersion>latest</LangVersion>`,
   - `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`, `<AnalysisLevel>latest-recommended</AnalysisLevel>`,
   - `<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>`.
 - `Directory.Packages.props` – wersje z sekcji 2.
 - `.editorconfig` – 4 spacje w C#, 2 w JSON/TS, `file_scoped` namespaces, `var` gdy typ oczywisty.
-- `FocusPoints.sln` + `FocusPoints.Backend.slnf` (filtr rozwiązania: Shared, Api, Tests – pozwala budować backend bez workloadu MAUI).
+- `FocusPoints.sln` + `FocusPoints.Backend.slnf` (filtr rozwiązania: Shared, Api, Tests, a od Planu 3 także `FocusPoints.Mobile.Core` – pozwala budować backend bez workloadu MAUI).
 - `src/FocusPoints.Shared/FocusPoints.Shared.csproj` (`dotnet new classlib`).
 - `tests/FocusPoints.Tests/FocusPoints.Tests.csproj` (`dotnet new xunit`, referencja do Shared).
 - `tests/FocusPoints.Tests/SanityTests.cs` – jeden test `Assert.True(true)` (usuniemy w A.1).
@@ -185,7 +185,9 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 | `TimeBasedMinutesMin` / `TimeBasedMinutesMax` | `5` / `480` | tryb `TimeBased` |
 | `AiPointsMin` / `AiPointsMax` | `2` / `120` | tryb `AiEstimated` (tylko liczby parzyste) |
 | `SubtaskPointsMin` / `SubtaskPointsMax` | `1` / `120` | punkty pojedynczego podzadania |
+| `SubtaskMinutesMin` / `SubtaskMinutesMax` | `5` / `182` | czas podzadania (182 min = 120 pkt wg `TimeBased`) |
 | `MaxSubtasksPerProject` | `20` | |
+| `MaxActiveTasks` | `60` | zadania cykliczne i nieukończone jednorazowe; rollover wraz z historią i mutacją musi zmieścić się w 100 operacjach `TransactionalBatch` |
 | `AiSubtasksMin` / `AiSubtasksMax` | `3` / `6` | rozbicie projektu przez AI |
 | `CompletionBonusRatio` | `0.25` | premia projektowa |
 | `DefaultPenaltyRatio` | `0.5` | domyślna kara |
@@ -198,6 +200,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 | `UnlockSessionTtlAfterExpiry` | `7 dni` | TTL dokumentu w Cosmos |
 | `LedgerEntryTtl` | `30 dni` | TTL historii |
 | `MaxRolloverDaysProcessed` | `366` | ochrona przed długą pętlą |
+| `MaxDetailedRolloverDays` | `7` | dłuższa przerwa = zbiorcze wpisy historii |
 | `TitleMaxLength` / `DescriptionMaxLength` | `120` / `1000` | |
 | `Cosmos.DatabaseName` / `ContainerName` / `PartitionKeyPath` | `FocusPointsDb` / `UsersData` / `/userId` | |
 
@@ -273,6 +276,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 - `DevLoginResponse(string Token, string UserId, string Email, DateTime ExpiresAtUtc)`
 - `HistoryResponse(List<LedgerEntry> Entries)`
 - `HealthResponse(string Status, string Storage, string StorageStatus, string AuthMode, string AiProvider, bool RealtimeEnabled, DateTime ServerUtcNow, string Version)`
+- `NegotiateResponse(bool Enabled, string? Url, string? AccessToken)`
 - `ApiError(string ErrorCode, string Message, string? CorrelationId)`
 
 **Kody błędów i mapowanie HTTP (tabela trafia do `API-CONTRACT.md`):**
@@ -289,7 +293,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 | `INSUFFICIENT_POINTS` | 409 | za mało punktów na zakup |
 | `POINT_DEBT_ACTIVE` | 409 | saldo < 0 – zakupy zablokowane |
 | `TARGET_DISABLED` | 409 | zakup dla wyłączonej blokady |
-| `LIMIT_EXCEEDED` | 409 | np. > 50 blokad, > 20 podzadań |
+| `LIMIT_EXCEEDED` | 409 | np. > 50 blokad, > 20 podzadań, > 60 aktywnych zadań |
 | `CONCURRENCY_CONFLICT` | 409 | konflikt ETag po 3 próbach |
 | `STORAGE_UNAVAILABLE` | 503 | baza nieosiągalna |
 | `INTERNAL_ERROR` | 500 | nieobsłużony wyjątek (bez stack trace) |
@@ -318,7 +322,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
    - `TimeBased` → wymagane `EstimatedMinutes` `5..480`, punkty z kalkulatora.
    - `AiEstimated` → **punkty pochodzą z `serverEstimate`** (serwer sam wycenia przy tworzeniu; wartość od klienta jest ignorowana – zasada Server-Authoritative).
 3. Z podzadaniami (projekt, `1..20` pozycji):
-   - Każde podzadanie ma `PointsReward` (`1..120`) **albo** `EstimatedMinutes` (`5..480` → punkty z formuły `TimeBased`).
+   - Każde podzadanie ma `PointsReward` (`1..120`) **albo** `EstimatedMinutes` (`5..182` → punkty z formuły `TimeBased`, maks. 120).
    - Podzadania zaproponowane przez AI klient wysyła jako podzadania z `EstimatedMinutes` – serwer liczy punkty sam.
    - `PointsReward` projektu = suma punktów podzadań; `CompletionBonusPoints` z kalkulatora; `IsProject = true`.
 4. Kara: `IsPenaltyEnabled` → `PenaltyPoints ?? CalculateDefaultPenalty(PointsReward)`.
@@ -336,6 +340,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 | Tytuł `"   "` | błąd |
 | Projekt 21 podzadań | `LIMIT_EXCEEDED` |
 | Podzadanie z punktami i minutami jednocześnie | błąd |
+| Podzadanie 4 / 5 / 182 / 183 min | błąd / 3 pkt / 120 pkt / błąd |
 | AiEstimated: klient wysyła `PointsReward = 200` | użyte punkty z `serverEstimate` |
 
 **Commit:** `feat(shared): add points calculator and validated task factory`
@@ -373,7 +378,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 2. Oznacz podzadanie, dodaj jego punkty, wpis `SubtaskCompleted`.
 3. Jeśli było ostatnie: oznacz projekt jako ukończony (wg zasad z pkt 4 powyżej), dodaj `CompletionBonusPoints`, wpis `ProjectBonus`. `Message` = „Projekt ukończony! +X pkt premii”.
 
-**Testy:** każdy błąd z listy; dług + ukończenie; projekt 3 podzadań: kolejne odhaczenia dają `10`, `20`, `30 + bonus 8`; zadanie cykliczne nie może być ukończone dwa razy tego samego dnia.
+**Testy:** każdy błąd z listy; dług + ukończenie; projekt z 3 podzadaniami po 10 pkt: saldo po kolejnych odhaczeniach `10`, `20`, `30 + bonus 8`; zadanie cykliczne nie może być ukończone dwa razy tego samego dnia.
 
 **Commit:** `feat(shared): implement task and subtask completion with project bonus`
 
@@ -399,6 +404,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
    3. **Naliczenie kar (po rolloverze):** najpierw z `WeekendBankPoints` (tylko pon–pt), resztę z `CurrentPoints` z dolnym limitem `-100` (`AllowNegativeBalance == true`) lub `0` (`false`). Wpis `Penalty` z listą tytułów zadań.
    4. **Reset zadań cyklicznych** na `startingDay`: `IsCompletedToday = false` oraz reset ich podzadań.
 6. `LastDailyResetDate = today`.
+7. **Wpisy historii po długiej przerwie:** gdy rozliczenie obejmuje więcej niż `MaxDetailedRolloverDays` dni, salda liczymy dzień po dniu bez zmian, ale zamiast wpisów dziennych powstaje maks. jeden wpis zbiorczy na typ (`DailyPointsExpired`, `WeekendBankDeposit`, `WeekendBankRelease`, `Penalty`): `PointsDelta` = suma, `BalanceAfter` i `WeekendBankAfter` = stan końcowy, `LocalDate = today`, `Description` z liczbą rozliczonych dni. Dzięki temu rollover mieści się w limicie 100 operacji `TransactionalBatch` (krok B.5).
 
 > [!IMPORTANT]
 > Kolejność (kara → rollover → potrącenie kary po rolloverze) jest celowa: kara nie może „przepaść” razem z resetem dodatnich punktów.
@@ -413,7 +419,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 | S4 | DailyReset, +40, kara 15 | -15 pkt |
 | S5 | DailyReset, 0, kary 150 | -100 (limit) |
 | S6 | `AllowNegativeBalance = false`, kara 50 | 0 |
-| S7 | WeekendHalfBank, pt +41 | bank +20, saldo 0 |
+| S7 | WeekendHalfBank, czw→pt, +41 | bank +20, saldo 0 |
 | S8 | WeekendHalfBank, pt→sob, bank 60 | saldo 60, bank 0 |
 | S9 | WeekendHalfBank, sob→nd, +30 | saldo 30 |
 | S10 | WeekendHalfBank, nd→pon, +30, bank 0 | saldo 0 |
@@ -426,7 +432,9 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 | S17 | Jednorazowe ukończone | brak kary |
 | S18 | Projekt cykliczny – reset podzadań o północy | wszystkie podzadania `IsCompleted = false` |
 | S19 | Zmiana czasu (DST) w nocy | dokładnie jeden rollover |
-| S20 | Przerwa 400 dni | maks. 366 iteracji, saldo ≥ -100 |
+| S20 | Przerwa 400 dni | maks. 366 iteracji, saldo ≥ -100, maks. 4 wpisy historii |
+| S21 | Przerwa 7 dni, zadanie cykliczne z karą 10 | 7 osobnych wpisów `Penalty` |
+| S22 | Przerwa 8 dni, zadanie cykliczne z karą 10 | 1 wpis `Penalty` z `PointsDelta = -80` |
 
 **Commit:** `feat(shared): implement daily rollover, weekend bank and penalties`
 
@@ -469,7 +477,7 @@ dotnet test FocusPoints.Backend.slnf                 # 1 passed
 ### Krok B.1 – Szkielet Azure Functions + `GET /api/health`
 **Pliki:** `src/FocusPoints.Api/FocusPoints.Api.csproj`, `Program.cs`, `host.json`, `local.settings.json.example`, `Functions/HealthFunction.cs`.
 
-- `csproj`: `OutputType=Exe`, `AzureFunctionsVersion=v4`, pakiety z sekcji 2, referencja do Shared. Dodaj do `FocusPoints.sln` i `FocusPoints.Backend.slnf`.
+- `csproj`: `OutputType=Exe`, `AzureFunctionsVersion=v4`, pakiety z sekcji 2, referencja do Shared. Dodaj do `FocusPoints.sln` i `FocusPoints.Backend.slnf`, a w `FocusPoints.Tests` dodaj referencję do `FocusPoints.Api` (potrzebna od kroku B.2).
 - `Program.cs`: `FunctionsApplication.CreateBuilder(args)` + `ConfigureFunctionsWebApplication()` (integracja ASP.NET Core).
 - `host.json`: `extensions.http.routePrefix = "api"`, poziomy logowania (`Default: Information`, `Microsoft: Warning`).
 - `local.settings.json.example` (commitowany) – wszystkie klucze z wartościami przykładowymi:
@@ -626,15 +634,15 @@ ExecuteAsync(userId, mutation):
 
 | Endpoint | Sukces | Błędy |
 | :--- | :--- | :--- |
-| `POST /api/tasks` | `201` + `ActionResponse` | `VALIDATION_FAILED`, `LIMIT_EXCEEDED` (maks. 200 aktywnych zadań) |
+| `POST /api/tasks` | `201` + `ActionResponse` | `VALIDATION_FAILED`, `LIMIT_EXCEEDED` (maks. `MaxActiveTasks` = 60 aktywnych zadań) |
 | `PATCH /api/tasks/{id}` | `200` | `TASK_NOT_FOUND`, `VALIDATION_FAILED` |
 | `DELETE /api/tasks/{id}` | `200` (bez zwrotu punktów i bez kary) | `TASK_NOT_FOUND` |
 | `POST /api/tasks/{id}/complete` | `200`, `PointsDelta > 0` | `TASK_NOT_FOUND`, `TASK_ALREADY_COMPLETED`, `PROJECT_HAS_SUBTASKS` |
-| `POST /api/tasks/{taskId}/subtasks/{subtaskId}/complete` | `200` (+ premia przy ostatnim) | `SUBTASK_NOT_FOUND`, `SUBTASK_ALREADY_COMPLETED` |
+| `POST /api/tasks/{taskId}/subtasks/{subtaskId}/complete` | `200` (+ premia przy ostatnim) | `TASK_NOT_FOUND`, `SUBTASK_NOT_FOUND`, `SUBTASK_ALREADY_COMPLETED`, `TASK_ALREADY_COMPLETED` |
 
 - Tworzenie z `AiEstimated` bez podzadań wywołuje `ITaskPointsEstimator` po stronie serwera (krok B.10; do tego czasu użyj `HeuristicLocal` przez interfejs).
 
-**Weryfikacja:** utwórz zadanie Manual 20 pkt → ukończ → saldo 20; ponowne ukończenie → `409`; projekt z 2 podzadaniami (10 + 20) → odhacz oba → saldo `+30 + 8`.
+**Weryfikacja:** utwórz zadanie Manual 20 pkt → ukończ → saldo 20; ponowne ukończenie → `409`; projekt z 2 podzadaniami (10 + 20) → odhacz oba → saldo `+30 + 8`; 61. aktywne zadanie → `409 LIMIT_EXCEEDED`, a po ukończeniu jednorazowego zadania można znów dodać nowe.
 **Commit:** `feat(api): add task and subtask endpoints`
 
 ---
@@ -662,9 +670,9 @@ ExecuteAsync(userId, mutation):
   - Mnożniki słów kluczowych (bez rozróżniania wielkości liter i polskich znaków): `szybkie|krótkie|mail|telefon` ×0.5; `sprzątanie|zakupy|pranie` ×1.0; `trening|nauka|czytanie` ×1.5; `kodowanie|raport|prezentacja|projekt|egzamin` ×2.5.
   - Trudność z minut: `≤10` Trivial, `≤30` Easy, `≤60` Medium, `≤150` Hard, `>150` Epic.
   - Punkty: `NormalizeAiPoints(TimeBased(minutes))`.
-  - `SplitIntoSubtasks`: 3–6 kroków wg szablonu (Przygotowanie → Realizacja 1..n → Weryfikacja), minuty rozdzielone proporcjonalnie (każdy krok ≥ 5 min).
+  - `SplitIntoSubtasks`: 3–6 kroków wg szablonu (Przygotowanie → Realizacja 1..n → Weryfikacja), minuty rozdzielone proporcjonalnie (każdy krok `5..182` min).
   - Uzasadnienie po polsku, np. „Zadanie analityczne (~45 min) – wykryto słowa: raport.”
-- **`OpenAiCompatible`:** `POST {Endpoint}` z `model`, `temperature: 0`, `response_format: { type: "json_object" }`, prompt systemowy z widełkami ze skilla 06; parsowanie i walidacja odpowiedzi (wartości poza zakresem przycinane); timeout 5 s.
+- **`OpenAiCompatible`:** `POST {Endpoint}` z `model`, `temperature: 0`, `response_format: { type: "json_object" }`, prompt systemowy z widełkami ze skilla 06; parsowanie i walidacja odpowiedzi (wartości poza zakresem przycinane, także minuty podzadań do `5..182`); timeout 5 s.
 - **`ResilientTaskEstimator`:** wybiera dostawcę z konfiguracji; każdy błąd, timeout lub niepoprawny JSON → fallback do `HeuristicLocal` (`Provider` w wyniku = `"HeuristicLocal (fallback)"`). Cache wyników `IMemoryCache` po kluczu `(userId, SHA-256(tytuł+opis+split))` na 15 min, aby podgląd wyceny = wartość przy tworzeniu zadania.
 - `POST /api/tasks/estimate` → `TaskEstimationResult`.
 
@@ -693,7 +701,7 @@ ExecuteAsync(userId, mutation):
 5. Zadanie TimeBased 30 min → 20 pkt → ukończ → 40 pkt.
 6. `POST /tasks/estimate` (`"Przygotować raport kwartalny"`, split) → 3–6 podzadań.
 7. Projekt z 2 podzadaniami → odhacz oba → premia naliczona.
-8. Cel `example.com` → zakup 5 min → saldo −10, sesja aktywna.
+8. Cel `example.com` → zakup 5 min → saldo mniejsze o 10 pkt, sesja aktywna.
 9. Zakup ponad saldo → 409 `INSUFFICIENT_POINTS`.
 10. `GET /history` → wpisy dla wszystkich operacji.
 11. Drugi użytkownik nie widzi danych pierwszego.
@@ -722,8 +730,8 @@ ExecuteAsync(userId, mutation):
   > [!WARNING]
   > Przed wdrożeniem sprawdź, czy Azure Functions wspiera `.NET 10` w wybranym planie. Jeśli nie – przestaw `FocusPoints.Api` i `FocusPoints.Shared` na `net9.0`/`net8.0` w osobnym commicie (aplikacja Android może referencjonować bibliotekę o niższym TFM).
 - Application Insights + Log Analytics.
-- Managed Identity Function App z rolą `Cosmos DB Built-in Data Contributor` (połączenie bez klucza: `Cosmos:AccountEndpoint` + `DefaultAzureCredential`).
-- App Settings: `Storage:Provider=Cosmos`, `Auth:Mode=EntraId`, `AiEstimator:*`, `SignalR:*`. Sekrety (klucz LLM) w Key Vault z referencjami `@Microsoft.KeyVault(...)`.
+- Managed Identity Function App z rolą `Cosmos DB Built-in Data Contributor` (połączenie bez klucza: `Cosmos__AccountEndpoint` + `DefaultAzureCredential`).
+- App Settings: `Storage__Provider=Cosmos`, `Auth__Mode=EntraId`, `AiEstimator__*`, `SignalR__*` (na Linuksie nazwy ustawień nie mogą zawierać `:` – w Azure separatorem jest `__`). Sekrety (klucz LLM) w Key Vault z referencjami `@Microsoft.KeyVault(...)`.
 - CORS Function App: `chrome-extension://<id-rozszerzenia>`.
 
 **Weryfikacja:** `az deployment group what-if` bez błędów → `az deployment group create` → zasoby widoczne w portalu.
@@ -734,7 +742,7 @@ ExecuteAsync(userId, mutation):
 - Rejestracja aplikacji **FocusPoints API**: `Expose an API` → scope `api://<api-client-id>/access_as_user`.
 - Rejestracja **FocusPoints Chrome** (public client, redirect `https://<extension-id>.chromiumapp.org/`) i **FocusPoints Android** (public client, redirect `msal<client-id>://auth`).
 - User flow „Sign up and sign in”: e-mail + hasło, Google, Microsoft (konfiguracja dostawców tożsamości).
-- App Settings API: `Auth:Mode=EntraId`, `Auth:EntraAuthority=https://<tenant>.ciamlogin.com/<tenant-id>/v2.0`, `Auth:EntraAudience=<api-client-id>`.
+- App Settings API: `Auth__Mode=EntraId`, `Auth__EntraAuthority=https://<tenant>.ciamlogin.com/<tenant-id>/v2.0`, `Auth__EntraAudience=<api-client-id>`.
 - Zaktualizuj `docs/API-CONTRACT.md` (sekcja autoryzacji) i `.agents/skills/04-local-dev-and-cloud-ready.md`.
 
 **Weryfikacja:** token uzyskany przez przepływ testowy (np. `https://jwt.ms`) → `GET /api/state` w chmurze zwraca `200`; bez tokenu `401`; `POST /api/dev/login` → `404`.
