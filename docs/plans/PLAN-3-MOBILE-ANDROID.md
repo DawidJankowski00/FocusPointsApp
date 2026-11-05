@@ -103,7 +103,7 @@ src/FocusPoints.Mobile/              # net10.0-android
 - [x] **A.1** `InMemoryBlockState` – thread-safe migawka w RAM + `ServerClockOffset` + `BlockEvaluator`
 - [x] **A.2** `LocalCacheDatabase` – trwały cache SQLite (sesja, `UserStateResponse`, ustawienia połączenia)
 - [x] **A.3** `FocusMobileApiClient` – pełny klient HTTP zgodny z `docs/API-CONTRACT.md`
-- [ ] **A.4** `SyncCoordinator` – hydratacja przy starcie, odświeżanie przy `OnResume` i timer 60 s
+- [x] **A.4** `SyncCoordinator` – hydratacja przy starcie, odświeżanie przy `OnResume` i timer 60 s
 
 ### Faza B – Natywny bloker Androida (`AccessibilityService`)
 - [ ] **B.1** `IPlatformBlockerService` i `AndroidPlatformBlockerService` (skanowanie aplikacji, biała lista systemowa, sprawdzanie uprawnień)
