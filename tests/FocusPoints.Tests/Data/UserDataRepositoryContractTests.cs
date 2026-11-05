@@ -66,13 +66,13 @@ public abstract class UserDataRepositoryContractTests
     private async Task<UserAggregate> Load(string userId) =>
         (await Repository.LoadAggregateAsync(userId, CancellationToken.None))!;
 
-    [Fact]
+    [ContractFact]
     public async Task UnknownUser_LoadsNull()
     {
         Assert.Null(await Repository.LoadAggregateAsync(NewUserId(), CancellationToken.None));
     }
 
-    [Fact]
+    [ContractFact]
     public async Task SavedAggregate_IsReadBackWithAllDocuments()
     {
         var userId = NewUserId();
@@ -98,7 +98,7 @@ public abstract class UserDataRepositoryContractTests
         Assert.Equal(unlock.Id, Assert.Single(loaded.UnlockSessions).Id);
     }
 
-    [Fact]
+    [ContractFact]
     public async Task Users_AreIsolated()
     {
         var first = NewUserId();
@@ -110,7 +110,7 @@ public abstract class UserDataRepositoryContractTests
         Assert.Single((await Load(first)).Tasks);
     }
 
-    [Fact]
+    [ContractFact]
     public async Task EtagConflict_Throws_AndChangesNothing()
     {
         var userId = NewUserId();
@@ -130,7 +130,7 @@ public abstract class UserDataRepositoryContractTests
         Assert.Empty(loaded.Tasks);
     }
 
-    [Fact]
+    [ContractFact]
     public async Task CreatingExistingProfile_IsAConflict()
     {
         var userId = NewUserId();
@@ -140,7 +140,7 @@ public abstract class UserDataRepositoryContractTests
             Repository.SaveChangesAsync(userId, new ChangeSet { Profile = NewProfile(userId) }, CancellationToken.None));
     }
 
-    [Fact]
+    [ContractFact]
     public async Task TooManyOperations_AreRejected_AndChangeNothing()
     {
         var userId = NewUserId();
@@ -154,7 +154,7 @@ public abstract class UserDataRepositoryContractTests
         Assert.Empty((await Load(userId)).Tasks);
     }
 
-    [Fact]
+    [ContractFact]
     public async Task Upsert_ReplacesDocument_AndDelete_RemovesIt()
     {
         var userId = NewUserId();
@@ -183,7 +183,7 @@ public abstract class UserDataRepositoryContractTests
         Assert.Empty(loaded.UnlockSessions);
     }
 
-    [Fact]
+    [ContractFact]
     public async Task History_IsFilteredByDate_NewestFirst_AndNotPartOfAggregate()
     {
         var userId = NewUserId();
@@ -197,7 +197,7 @@ public abstract class UserDataRepositoryContractTests
         Assert.Equal([newest.Id, recent.Id], history.Select(e => e.Id));
     }
 
-    [Fact]
+    [ContractFact]
     public async Task LoadedAggregate_IsAWorkingCopy()
     {
         var userId = NewUserId();
@@ -209,7 +209,7 @@ public abstract class UserDataRepositoryContractTests
         Assert.Equal(5, (await Load(userId)).Profile.CurrentPoints);
     }
 
-    [Fact]
+    [ContractFact]
     public async Task Health_IsOk()
     {
         var health = await Repository.CheckHealthAsync(CancellationToken.None);

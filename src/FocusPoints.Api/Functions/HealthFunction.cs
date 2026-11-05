@@ -1,5 +1,6 @@
 using System.Reflection;
 using FocusPoints.Api.Configuration;
+using FocusPoints.Api.Data;
 using FocusPoints.Api.Http;
 using FocusPoints.Shared.Contracts;
 using Microsoft.AspNetCore.Http;
@@ -11,17 +12,22 @@ namespace FocusPoints.Api.Functions;
 
 public sealed class HealthFunction(
     TimeProvider timeProvider,
+    IUserDataRepository repository,
     IOptions<AuthOptions> auth,
     IOptions<AiEstimatorOptions> ai)
 {
     [Function("Health")]
-    public IActionResult Run([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "health")] HttpRequest request)
+    public async Task<IActionResult> Run(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "health")] HttpRequest request,
+        CancellationToken ct)
     {
         var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
+        var storage = await repository.CheckHealthAsync(ct).ConfigureAwait(false);
+
         return ApiResults.Ok(new HealthResponse(
             "ok",
-            "none",
-            "none",
+            storage.Storage,
+            storage.Status,
             auth.Value.Mode,
             ai.Value.Provider,
             false,

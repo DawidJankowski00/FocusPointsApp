@@ -1,5 +1,6 @@
 using FocusPoints.Api.Auth;
 using FocusPoints.Api.Configuration;
+using FocusPoints.Api.Data;
 using FocusPoints.Api.Middleware;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Builder;
@@ -13,6 +14,7 @@ builder.UseMiddleware<ExceptionHandlingMiddleware>();
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddFocusOptions(builder.Configuration);
+builder.Services.AddFocusStorage(builder.Configuration);
 builder.Services.AddSingleton<LocalDevTokenService>();
 builder.Services.AddSingleton<EntraIdTokenValidator>();
 builder.Services.AddSingleton<IUserContextProvider, UserContextProvider>();
