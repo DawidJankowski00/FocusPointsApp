@@ -3,6 +3,7 @@
     "path": "FocusPoints.sln",
     "projects": [
       "src/FocusPoints.Shared/FocusPoints.Shared.csproj",
+      "src/FocusPoints.Api/FocusPoints.Api.csproj",
       "tests/FocusPoints.Tests/FocusPoints.Tests.csproj"
     ]
   }
