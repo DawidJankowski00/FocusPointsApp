@@ -11,4 +11,7 @@
   <uses-permission android:name="android.permission.INTERNET" />
   <!-- Lista zainstalowanych aplikacji w zakładce Blokady oraz rozpoznanie launchera i klawiatury. -->
   <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+  <!-- Usługa na pierwszym planie: bez niej Xiaomi zamraża proces i usługa blokowania dostaje zdarzenia z opóźnieniem. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 </manifest>

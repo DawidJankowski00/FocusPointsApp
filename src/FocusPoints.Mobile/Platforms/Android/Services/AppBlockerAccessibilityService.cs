@@ -2,6 +2,7 @@ using Android;
 using Android.AccessibilityServices;
 using Android.App;
 using Android.Content;
+using Android.Content.PM;
 using Android.Views.Accessibility;
 using FocusPoints.Mobile.Core.Services;
 using FocusPoints.Shared;
@@ -13,7 +14,7 @@ namespace FocusPoints.Mobile.Platforms.Android.Services;
 /// Wykrywa otwarcie zablokowanej aplikacji. OnAccessibilityEvent czyta tylko migawkę z RAM:
 /// żadnego I/O, bo blokowanie wątku usługi grozi ANR przy każdym przełączeniu aplikacji.
 /// </summary>
-[Service(Name = "com.focuspoints.mobile.AppBlockerAccessibilityService", Permission = Manifest.Permission.BindAccessibilityService, Exported = true)]
+[Service(Name = "com.focuspoints.mobile.AppBlockerAccessibilityService", Permission = Manifest.Permission.BindAccessibilityService, Exported = true, ForegroundServiceType = ForegroundService.TypeSpecialUse)]
 [IntentFilter(["android.accessibilityservice.AccessibilityService"])]
 [MetaData("android.accessibilityservice", Resource = "@xml/accessibility_service_config")]
 public sealed class AppBlockerAccessibilityService : AccessibilityService
@@ -22,12 +23,16 @@ public sealed class AppBlockerAccessibilityService : AccessibilityService
     public const string ExtraBlockedTargetId = "blocked_target_id";
     public const string ExtraBlockedTargetName = "blocked_target_name";
 
+    private const int NotificationId = 1001;
+    private const string NotificationChannelId = "blocker";
+
     private readonly AndroidPlatformBlockerService _platform = new();
     private int _hydrationStarted;
 
     protected override void OnServiceConnected()
     {
         base.OnServiceConnected();
+        StartAsForeground();
         _platform.RefreshAppLabelsIfStale();
         StartHydrationIfNeeded();
     }
@@ -75,6 +80,42 @@ public sealed class AppBlockerAccessibilityService : AccessibilityService
 
     public override void OnInterrupt()
     {
+    }
+
+    /// <summary>
+    /// Xiaomi (GreezeManager) zamraża proces w tle mimo podpiętej usługi dostępności: zdarzenia docierają
+    /// dopiero po odmrożeniu, czyli gdy użytkownik wyjdzie z zablokowanej aplikacji.
+    /// </summary>
+    private void StartAsForeground()
+    {
+        var channel = new NotificationChannel(NotificationChannelId, "Blokowanie aplikacji", NotificationImportance.Min);
+        (GetSystemService(NotificationService) as NotificationManager)?.CreateNotificationChannel(channel);
+
+        var notification = new Notification.Builder(this, NotificationChannelId)
+            .SetContentTitle("FocusPoints")
+            .SetContentText("Blokowanie aplikacji jest aktywne")
+            .SetSmallIcon(ApplicationInfo!.Icon)
+            .SetOngoing(true)
+            .Build();
+
+        try
+        {
+            if (OperatingSystem.IsAndroidVersionAtLeast(34))
+            {
+                StartForeground(NotificationId, notification, ForegroundService.TypeSpecialUse);
+            }
+            else
+            {
+                StartForeground(NotificationId, notification);
+            }
+
+            AndroidLog.Info(AndroidPlatformBlockerService.LogTag, "Usługa działa na pierwszym planie");
+        }
+        catch (Java.Lang.RuntimeException exception)
+        {
+            // Bez pierwszego planu blokada działa dalej, tylko na Xiaomi może reagować z opóźnieniem.
+            AndroidLog.Warn(AndroidPlatformBlockerService.LogTag, $"Brak pierwszego planu: {exception.Message}");
+        }
     }
 
     private void StartHydrationIfNeeded()
