@@ -85,7 +85,7 @@ Wszystkie wersje NuGet trzymamy w `Directory.Packages.props` (Central Package Ma
 - [ ] **C.1** Infrastruktura jako kod (Bicep) i zasoby Azure *(szablon gotowy; `what-if` i wdrożenie czekają na konto Azure)*
 - [ ] **C.2** Microsoft Entra External ID *(walidacja tokenów i dokumentacja gotowe; tenant czeka na użytkownika)*
 - [x] **C.3** Azure SignalR Service (Serverless)
-- [ ] **C.4** CI/CD w GitHub Actions *(CI działa; wdrożenie czeka na konto Azure)*
+- [ ] **C.4** CI/CD w GitHub Actions *(workflow gotowe; wynik CI na GitHubie do sprawdzenia, wdrożenie czeka na konto Azure)*
 - [ ] **C.5** Wdrożenie produkcyjne i smoke test w chmurze *(czeka na konto Azure)*
 
 ---
